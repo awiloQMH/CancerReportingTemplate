@@ -7,11 +7,103 @@
 <link rel="stylesheet" type="text/css" href="view.css" media="all">
 <script type="text/javascript" src="view.js"></script>
 <style>
+body {
+  background: #e8f5e9;
+  color: #111827;
+  font-family: "Lucida Grande", Tahoma, Verdana, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 0;
+  padding: 12px 0;
+}
+#top, #bottom {
+  display: block;
+  margin: 0 auto;
+  max-width: 960px;
+}
+#form_container {
+  background: #f4f6fc;
+  border: 1px solid #8fa3c8;
+  margin: 0 auto;
+  max-width: 960px;
+  padding: 16px 20px;
+  box-sizing: border-box;
+}
+.form_description h2 {
+  color: #0033cc;
+  font-family: "Lucida Grande", Tahoma, Verdana, Arial, sans-serif;
+  font-size: 18px;
+  font-weight: bold;
+  margin: 0 0 8px 0;
+  padding-bottom: 4px;
+  border-bottom: 1px dotted #0033cc;
+}
+.form_description p, #footer {
+  font-family: "Lucida Grande", Tahoma, Verdana, Arial, sans-serif;
+  font-size: 12px;
+  color: #111827;
+}
+#footer {
+  color: #4b5563;
+  font-size: 12px;
+  margin-top: 12px;
+}
+fieldset {
+  border: 1px solid #8fa3c8 !important;
+  background: #f8faff;
+  padding: 10px 12px;
+  margin: 0 0 10px 0;
+}
+legend, label.description {
+  font-family: "Lucida Grande", Tahoma, Verdana, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: bold;
+  color: #111827;
+}
+input[type="text"], select, button, input[type="button"], input[type="reset"] {
+  font-family: "Lucida Grande", Tahoma, Verdana, Arial, sans-serif;
+  font-size: 12px;
+  color: #111827;
+  border: 1px solid #8fa3c8;
+  border-radius: 3px;
+  padding: 3px 7px;
+  background-color: #ffffff;
+}
+button:hover, input[type="button"]:hover, input[type="reset"]:hover {
+  background-color: #dce6fb;
+  border-color: #0033cc;
+}
 table, th, td {
-  border: 1px solid silver;
+  border: 1px solid #b8c4dc;
   border-collapse: collapse;
-  padding: 4px;
-  font-size: 11px;
+  padding: 5px 6px;
+  font-family: "Lucida Grande", Tahoma, Verdana, Arial, sans-serif;
+  font-size: 12px;
+}
+th {
+  background-color: #eef4fb;
+  font-weight: bold;
+}
+/* Highlight fields not populated by JSON import so user remembers to fill them in */
+.manual-required {
+  background-color: #fef9c3 !important;
+  border: 2px solid #d97706 !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22);
+}
+.manual-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #92400e;
+  background-color: #fef3c7;
+  border: 1px solid #f59e0b;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+tr.row-manual-highlight td {
+  background-color: #fffbeb;
 }
 .hidden {
   display: none !important;
@@ -64,7 +156,7 @@ table, th, td {
   text-align: center;
 }
 .diagram-box .cap-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: bold;
   margin-bottom: 4px;
   color: #222;
@@ -125,7 +217,7 @@ table, th, td {
   border: 1px solid #b8cce4;
   padding: 8px;
   margin-top: 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 </style>
 <script type="text/javascript">
@@ -186,9 +278,9 @@ var fishDatabase = {
   "NCOA2": { name: "NCOA2 gene-rearrangement", type: "BREAK_APART", gene: "NCOA2", locus: "8q13.3", mfg: "Empire Genomics NCOA2 Dual Color Break Apart Probe", orange: "centromere side, 3' of NCOA2", green: "telomere side, 5' of NCOA2", accredited: false, infoHtml: "<p>Orange Probe: centromere side, NCOA2 3' end<br>Green Probe: telomere side, NCOA2 5' end<br></p><p>for mesenchymal chondrosarcoma (HEY1-NCOA2), soft tissue angiofibroma (AHRR-NCOA2), congenital/infantile spindle cell rhabdomyosarcoma (VGLL2-NCOA2, SRF-NCOA2, TEAD1-NCOA2), biphenotypic sinonasal sarcoma (PAX3-NCOA1/2), PRRXNCOA1/2 rearranged fibroblastic neoplasm, uterine tumor resembling ovarian sex cord tumor (ESR1-NCOA2/3, GREB1-NCOA1/2), MEIS1-NCOA2 sarcoma.</p><p><img src=\".\\cap\\NCOA2partners.jpg\" alt=\"NCOA2 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NCOA2-BA.png\" alt=\"NCOA2 break apart FISH probe\" width=\"600\"></p>" },
   "NFIB": { name: "NFIB gene-rearrangement", type: "BREAK_APART", gene: "NFIB", locus: "9q23.3", mfg: "Empire Genomics NFIB Dual Color Break Apart Probe", orange: "telomere side, 3' of NFIB", green: "centromere side, 5' of NFIB", accredited: false, infoHtml: "<p>for adenoid cystic carcinoma.</p><p>Orange Probe: telomere side, NFIB 3' end<br>Green Probe: centromere side, NFIB 5' end<br></p><p>The t(6;9)(q22-23;p23-24) translocation in adenoid cystic carcinomas (ACC) of the breast and H&N consistently results in fusions encoding chimeric transcripts predominantly consisting of MYB exon 14 linked to the last coding exon(s) of NFIB. The minimal common part of MYB deleted as the result of fusion was exon 15 including the 3'-UTR, which contains several highly conserved target sites for miR-15a/16 and miR-150 microRNAs. PNAS 2009 106(44):18740-4. </p><p><img src=\".\\cap\\NFIBpartners.jpg\" alt=\"NFIB partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NFIB-BA_ORGR.png\" alt=\"NFIB break apart FISH probe\" width=\"600\"></p>" },
   "NR4A3": { name: "NR4A3 gene-rearrangement", type: "BREAK_APART", gene: "NR4A3", locus: "9q22.33-q31.1", mfg: "ZytoLight SPEC NR4A3 Dual Color Break Apart Probe", orange: "telomere side, 3' of NR4A3", green: "centromere side, 5' of NR4A3", accredited: false, infoHtml: "<p>for extraskeletal myxoid chondrosarcoma.</p><p>Orange Probe: telomere side, NR4A3 3' end<br>Green Probe: centromere side, NR4A3 5' end<br></p><p>The ZytoLight ® SPEC NR4A3 Dual Color Break Apart Probe is designed to detect translocations involving the chromosomal region 9q22.33-q31.1. The most frequent reciprocal translocation is t(9;22)(q22.3-q31;q12.2) found in about 70% of extraskeletal myxoid chondrosarcoma generating a EWSR1-NR4A3 fusion gene in which the 3’-terminal part of EWSR1 is replaced by the entire NR4A3 gene. Extraskeletal myxoid chondrosarcoma is histologically characterized by a mixture of cellular and myxoid stromal components, making it difficult to distinguish it from other benign or malignant mesenchymal tumors, especially those with myxoid matrix.</p><p><img src=\".\\cap\\NR4A3partners.jpg\" alt=\"NR4A3 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NR4A3-BA.png\" alt=\"NR4A3 break apart\" width=\"450\"></p>" },
-  "NTRK1": { name: "NTRK1 gene-rearrangement", type: "BREAK_APART", gene: "NTRK1", locus: "1q23.1", mfg: "ZytoLight SPEC NTRK1 Dual Color Break Apart Probe", orange: "telomere side, 3' of NTRK1", green: "centromere side, 5' of NTRK1", accredited: false, infoHtml: "<p>for pan cancer biomarkers.</p><p>To detect translocations involving the chromosomal regions 1q23.1 harboring the NTRK1 gene, 9q21.33 harboring the NTRK2 gene, and 15q25.3 harboring the NTRK3 gene, respectively. Tumors presenting NTRK1, NTRK2 and NTRK3 gene fusions can be sensitive to targeted therapies with tyrosine kinase inhibitors. The treatment of patients with NTRK1, 2, or 3 fusion-positive cancers with an NTRK inhibitor, such as the FDA-approved drugs larotrectinib or entrectinib, is associated with high response rates, regardless of NTRK gene, fusion partner, and tumor type.</p><p>Mixed TRK IHC might be used for preliminary screening.</p><p>NTRK1 rearrangements were shown to be involved in many different tumor types in which more than 40 different fusion partners have been described, resulting in an activated chimeric NTRK1 gene. </p><p><img src=\".\\cap\\NTRK1partners.jpg\" alt=\"NTRK1 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK1-BA.jpg\" alt=\"NTRK1 break apart\" width=\"450\"></p><p>NTRK2 is a tyrosine kinase and plays a key role in central and peripheral nervous system development as well as in cell survival. Translocations affecting the NTRK2 gene have been reported in several cancer types, including glioblastomas, pilocytic astrocytomes, H&N squamous cell carcinoma, and lung adenocarcinoma. </p><p><img src=\".\\cap\\NTRK2partners.jpg\" alt=\"NTRK2 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK2-BA.jpg\" alt=\"NTRK2 break apart\" width=\"450\"></p><p>Translocations affecting the NTRK3 gene have been reported in several cancer types, including glioblastomas, Philadelphia chromosome-like acute lymphoblastic leukemia, congenital fibrosarcomas, cellular mesoblastic nephromas, acute myeloid leukemia, radiation-associated thyroid cancer, secretory breast carcinoma, and mammary analog secretory carcinoma of the salivary gland. </p><p><img src=\".\\cap\\NTRK3partners.jpg\" alt=\"NTRK3 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK3-BA.jpg\" alt=\"NTRK3 break apart\" width=\"450\"></p>" },
-  "NTRK2": { name: "NTRK2 gene-rearrangement", type: "BREAK_APART", gene: "NTRK2", locus: "9q21.33", mfg: "ZytoLight SPEC NTRK2 Dual Color Break Apart Probe", orange: "telomere side, 3' of NTRK2", green: "centromere side, 5' of NTRK2", accredited: false, infoHtml: "<p>for pan cancer biomarkers.</p><p>To detect translocations involving the chromosomal regions 1q23.1 harboring the NTRK1 gene, 9q21.33 harboring the NTRK2 gene, and 15q25.3 harboring the NTRK3 gene, respectively. Tumors presenting NTRK1, NTRK2 and NTRK3 gene fusions can be sensitive to targeted therapies with tyrosine kinase inhibitors. The treatment of patients with NTRK1, 2, or 3 fusion-positive cancers with an NTRK inhibitor, such as the FDA-approved drugs larotrectinib or entrectinib, is associated with high response rates, regardless of NTRK gene, fusion partner, and tumor type.</p><p>Mixed TRK IHC might be used for preliminary screening.</p><p>NTRK1 rearrangements were shown to be involved in many different tumor types in which more than 40 different fusion partners have been described, resulting in an activated chimeric NTRK1 gene. </p><p><img src=\".\\cap\\NTRK1partners.jpg\" alt=\"NTRK1 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK1-BA.jpg\" alt=\"NTRK1 break apart\" width=\"450\"></p><p>NTRK2 is a tyrosine kinase and plays a key role in central and peripheral nervous system development as well as in cell survival. Translocations affecting the NTRK2 gene have been reported in several cancer types, including glioblastomas, pilocytic astrocytomes, H&N squamous cell carcinoma, and lung adenocarcinoma. </p><p><img src=\".\\cap\\NTRK2partners.jpg\" alt=\"NTRK2 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK2-BA.jpg\" alt=\"NTRK2 break apart\" width=\"450\"></p><p>Translocations affecting the NTRK3 gene have been reported in several cancer types, including glioblastomas, Philadelphia chromosome-like acute lymphoblastic leukemia, congenital fibrosarcomas, cellular mesoblastic nephromas, acute myeloid leukemia, radiation-associated thyroid cancer, secretory breast carcinoma, and mammary analog secretory carcinoma of the salivary gland. </p><p><img src=\".\\cap\\NTRK3partners.jpg\" alt=\"NTRK3 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK3-BA.jpg\" alt=\"NTRK3 break apart\" width=\"450\"></p>" },
-  "NTRK3": { name: "NTRK3 gene-rearrangement", type: "BREAK_APART", gene: "NTRK3", locus: "15q25.3", mfg: "ZytoLight SPEC NTRK3 Dual Color Break Apart Probe", orange: "telomere side, 3' of NTRK3", green: "centromere side, 5' of NTRK3", accredited: false, infoHtml: "<p>for pan cancer biomarkers.</p><p>To detect translocations involving the chromosomal regions 1q23.1 harboring the NTRK1 gene, 9q21.33 harboring the NTRK2 gene, and 15q25.3 harboring the NTRK3 gene, respectively. Tumors presenting NTRK1, NTRK2 and NTRK3 gene fusions can be sensitive to targeted therapies with tyrosine kinase inhibitors. The treatment of patients with NTRK1, 2, or 3 fusion-positive cancers with an NTRK inhibitor, such as the FDA-approved drugs larotrectinib or entrectinib, is associated with high response rates, regardless of NTRK gene, fusion partner, and tumor type.</p><p>Mixed TRK IHC might be used for preliminary screening.</p><p>NTRK1 rearrangements were shown to be involved in many different tumor types in which more than 40 different fusion partners have been described, resulting in an activated chimeric NTRK1 gene. </p><p><img src=\".\\cap\\NTRK1partners.jpg\" alt=\"NTRK1 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK1-BA.jpg\" alt=\"NTRK1 break apart\" width=\"450\"></p><p>NTRK2 is a tyrosine kinase and plays a key role in central and peripheral nervous system development as well as in cell survival. Translocations affecting the NTRK2 gene have been reported in several cancer types, including glioblastomas, pilocytic astrocytomes, H&N squamous cell carcinoma, and lung adenocarcinoma. </p><p><img src=\".\\cap\\NTRK2partners.jpg\" alt=\"NTRK2 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK2-BA.jpg\" alt=\"NTRK2 break apart\" width=\"450\"></p><p>Translocations affecting the NTRK3 gene have been reported in several cancer types, including glioblastomas, Philadelphia chromosome-like acute lymphoblastic leukemia, congenital fibrosarcomas, cellular mesoblastic nephromas, acute myeloid leukemia, radiation-associated thyroid cancer, secretory breast carcinoma, and mammary analog secretory carcinoma of the salivary gland. </p><p><img src=\".\\cap\\NTRK3partners.jpg\" alt=\"NTRK3 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK3-BA.jpg\" alt=\"NTRK3 break apart\" width=\"450\"></p>" },
+  "NTRK1": { name: "NTRK1 gene-rearrangement", type: "BREAK_APART", gene: "NTRK1", locus: "1q23.1", mfg: "ZytoLight SPEC NTRK1 Dual Color Break Apart Probe", orange: "telomere side, 3' of NTRK1", green: "centromere side, 5' of NTRK1", accredited: false, infoHtml: "<p>for pan cancer biomarkers.</p><p>To detect translocations involving the chromosomal regions 1q23.1 harboring the NTRK1 gene, 9q21.33 harboring the NTRK2 gene, and 15q25.3 harboring the NTRK3 gene, respectively. Tumors presenting NTRK1, NTRK2 and NTRK3 gene fusions can be sensitive to targeted therapies with tyrosine kinase inhibitors. The treatment of patients with NTRK1, 2, or 3 fusion-positive cancers with an NTRK inhibitor, such as the FDA-approved drugs larotrectinib or entrectinib, is associated with high response rates, regardless of NTRK gene, fusion partner, and tumor type.</p><p>Mixed TRK IHC might be used for preliminary screening.</p><p>NTRK1 rearrangements were shown to be involved in many different tumor types in which more than 40 different fusion partners have been described, resulting in an activated chimeric NTRK1 gene. </p><p><img src=\".\\cap\\NTRK1partners.jpg\" alt=\"NTRK1 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK1-BA.jpg\" alt=\"NTRK1 break apart\" width=\"450\"></p><p>NTRK2 is a tyrosine kinase and plays a key role in central and peripheral nervous system development as well as in cell survival. Translocations affecting the NTRK2 gene have been reported in several cancer types, including glioblastomas, pilocytic astrocytomes, H&N squamous cell carcinoma, and lung adenocarcinoma.  </p><p><img src=\".\\cap\\NTRK2partners.jpg\" alt=\"NTRK2 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK2-BA.jpg\" alt=\"NTRK2 break apart\" width=\"450\"></p> <p>Translocations affecting the NTRK3 gene have been reported in several cancer types, including glioblastomas, Philadelphia chromosome-like acute lymphoblastic leukemia, congenital fibrosarcomas, cellular mesoblastic nephromas, acute myeloid leukemia, radiation-associated thyroid cancer, secretory breast carcinoma, and mammary analog secretory carcinoma of the salivary gland.  </p> <p><img src=\".\\cap\\NTRK3partners.jpg\" alt=\"NTRK3 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK3-BA.jpg\" alt=\"NTRK3 break apart\" width=\"450\"></p>" },
+  "NTRK2": { name: "NTRK2 gene-rearrangement", type: "BREAK_APART", gene: "NTRK2", locus: "9q21.33", mfg: "ZytoLight SPEC NTRK2 Dual Color Break Apart Probe", orange: "telomere side, 3' of NTRK2", green: "centromere side, 5' of NTRK2", accredited: false, infoHtml: "<p>for pan cancer biomarkers.</p><p>To detect translocations involving the chromosomal regions 1q23.1 harboring the NTRK1 gene, 9q21.33 harboring the NTRK2 gene, and 15q25.3 harboring the NTRK3 gene, respectively. Tumors presenting NTRK1, NTRK2 and NTRK3 gene fusions can be sensitive to targeted therapies with tyrosine kinase inhibitors. The treatment of patients with NTRK1, 2, or 3 fusion-positive cancers with an NTRK inhibitor, such as the FDA-approved drugs larotrectinib or entrectinib, is associated with high response rates, regardless of NTRK gene, fusion partner, and tumor type.</p><p>Mixed TRK IHC might be used for preliminary screening.</p><p>NTRK1 rearrangements were shown to be involved in many different tumor types in which more than 40 different fusion partners have been described, resulting in an activated chimeric NTRK1 gene. </p><p><img src=\".\\cap\\NTRK1partners.jpg\" alt=\"NTRK1 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK1-BA.jpg\" alt=\"NTRK1 break apart\" width=\"450\"></p><p>NTRK2 is a tyrosine kinase and plays a key role in central and peripheral nervous system development as well as in cell survival. Translocations affecting the NTRK2 gene have been reported in several cancer types, including glioblastomas, pilocytic astrocytomes, H&N squamous cell carcinoma, and lung adenocarcinoma.  </p><p><img src=\".\\cap\\NTRK2partners.jpg\" alt=\"NTRK2 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK2-BA.jpg\" alt=\"NTRK2 break apart\" width=\"450\"></p> <p>Translocations affecting the NTRK3 gene have been reported in several cancer types, including glioblastomas, Philadelphia chromosome-like acute lymphoblastic leukemia, congenital fibrosarcomas, cellular mesoblastic nephromas, acute myeloid leukemia, radiation-associated thyroid cancer, secretory breast carcinoma, and mammary analog secretory carcinoma of the salivary gland.  </p> <p><img src=\".\\cap\\NTRK3partners.jpg\" alt=\"NTRK3 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK3-BA.jpg\" alt=\"NTRK3 break apart\" width=\"450\"></p>" },
+  "NTRK3": { name: "NTRK3 gene-rearrangement", type: "BREAK_APART", gene: "NTRK3", locus: "15q25.3", mfg: "ZytoLight SPEC NTRK3 Dual Color Break Apart Probe", orange: "telomere side, 3' of NTRK3", green: "centromere side, 5' of NTRK3", accredited: false, infoHtml: "<p>for pan cancer biomarkers.</p><p>To detect translocations involving the chromosomal regions 1q23.1 harboring the NTRK1 gene, 9q21.33 harboring the NTRK2 gene, and 15q25.3 harboring the NTRK3 gene, respectively. Tumors presenting NTRK1, NTRK2 and NTRK3 gene fusions can be sensitive to targeted therapies with tyrosine kinase inhibitors. The treatment of patients with NTRK1, 2, or 3 fusion-positive cancers with an NTRK inhibitor, such as the FDA-approved drugs larotrectinib or entrectinib, is associated with high response rates, regardless of NTRK gene, fusion partner, and tumor type.</p><p>Mixed TRK IHC might be used for preliminary screening.</p><p>NTRK1 rearrangements were shown to be involved in many different tumor types in which more than 40 different fusion partners have been described, resulting in an activated chimeric NTRK1 gene. </p><p><img src=\".\\cap\\NTRK1partners.jpg\" alt=\"NTRK1 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK1-BA.jpg\" alt=\"NTRK1 break apart\" width=\"450\"></p><p>NTRK2 is a tyrosine kinase and plays a key role in central and peripheral nervous system development as well as in cell survival. Translocations affecting the NTRK2 gene have been reported in several cancer types, including glioblastomas, pilocytic astrocytomes, H&N squamous cell carcinoma, and lung adenocarcinoma.  </p><p><img src=\".\\cap\\NTRK2partners.jpg\" alt=\"NTRK2 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK2-BA.jpg\" alt=\"NTRK2 break apart\" width=\"450\"></p> <p>Translocations affecting the NTRK3 gene have been reported in several cancer types, including glioblastomas, Philadelphia chromosome-like acute lymphoblastic leukemia, congenital fibrosarcomas, cellular mesoblastic nephromas, acute myeloid leukemia, radiation-associated thyroid cancer, secretory breast carcinoma, and mammary analog secretory carcinoma of the salivary gland.  </p> <p><img src=\".\\cap\\NTRK3partners.jpg\" alt=\"NTRK3 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\NTRK3-BA.jpg\" alt=\"NTRK3 break apart\" width=\"450\"></p>" },
   "NUTM1": { name: "NUTM1 gene-rearrangement", type: "BREAK_APART", gene: "NUTM1", locus: "15q14", mfg: "ZytoLight SPEC NUTM1 Dual Color Break Apart Probe", orange: "telomere side, 3' of NUTM1", green: "centromere side, 5' of NUTM1", accredited: false, infoHtml: "<p>Orange Probe: telomere side, NUTM1 3' end<br>Green Probe: centromere side, NUTM1 5' end<br></p><p>The ZytoLight ® SPEC NUTM1 Dual Color Break Apart Probe is designed to detect translocations involving the chromosomal region 15q14 harboring the NUTM1 gene. NUT midline carcinoma (NMC) is a rare and aggressive form of squamous cell carcinoma that arises mainly in the head, neck, or mediastinum. NMCs may be indistinguishable from more common squamous cell carcinomas and are thus an underdiagnosed entity. Therefore, the diagnosis of NMC depends on the confirmation of NUTM1 rearrangement.</p><p><img src=\".\\cap\\NUTM1-BA.jpg\" alt=\"NUTM1 break apart\" width=\"450\"></p>" },
   "OGA": { name: "OGA gene-rearrangement", type: "BREAK_APART", gene: "OGA", locus: "10q24.32", mfg: "OGA Dual Color Break Apart Probe (Guangzhou LBP)", orange: "telomere side, 3' of OGA", green: "centromere side, 5' of OGA", accredited: false, infoHtml: "<p>Orange Probe: telomere side, OGA 3' end<br>Green Probe: centromere side, OGA 5' end<br></p><p>TGFBR3/MGEA5 t(1;10)(p22;q24) might be present in Hemosiderotic Fibrolipomatous Tumour (HFLT), Pleomorphic Hyalinizing Angiectatic Tumor (PHAT) and Myxoinflammatory Fibroblastic Sarcoma (MIFS), etc.</p><p><img src=\".\\cap\\MGEA5-BA.png\" alt=\"MGEA5 break apart\" width=\"600\"><br></p>" },
   "PHF1": { name: "PHF1 gene-rearrangement", type: "BREAK_APART", gene: "PHF1", locus: "6p21.32", mfg: "ZytoLight SPEC PHF1 Dual Color Break Apart Probe", orange: "telomere side, 5' of PHF1", green: "centromere side, 3' of PHF1", accredited: false, infoHtml: "<p>for low grade endometrial stroma tumor.</p><p>Orange Probe: telomere side, PHF1 5' end<br>Green Probe: centromere side, PHF1 3' end<br></p><p>The ZytoLight ® SPEC PHF1 Dual Color Break Apart Probe is designed for the detection of translocations involving the chromosomal region 6p21.32 harboring the PHF1 gene. Endometrial stromal tumors are the second most common pure mesenchymal tumors of the uterus.</p><p><img src=\".\\cap\\PHF1partners.jpg\" alt=\"PHF1 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p>Several rearrangements involving the genes BCOR, JAZF1, PHF1, or YWHAE have been identified in endometrial stromal tumors.</p><p><img src=\".\\cap\\PHF1-BA.png\" alt=\"PHF1 break apart\" width=\"450\"></p>" },
@@ -197,16 +289,16 @@ var fishDatabase = {
   "PTEN": { name: "PTEN deletion", type: "DELETION", gene: "PTEN", locus: "10q23.31", mfg: "ZytoLight SPEC PTEN/CEN 10 Dual Color Probe", orange: "CEN 10 (D10Z1)", green: "covering PTEN gene (~315 kb) at 10q23.31", accredited: false, infoHtml: "<p>for brain tumor typing.</p><p>Orange Probe: CEN 10 (D10Z1)<br>Green Probe: PTEN, 10q23.2-q23.31, ~315 kb<br></p><p>The ZytoLight ® SPEC PTEN/CEN 10 Dual Color Probe or is designed for the detection of PTEN deletions frequently observed in many tumor types, including renal, melanoma, endometrial, breast, prostate, lung, bladder, and thyroid cancer but also in hematological neoplasms. Deletions affecting the long arm of chromosome 10 have been detected in 30 to 50% of early and advanced stage sporadic melanomas and about 40 to 70% of prostate cancers. This probe can also be used for prognostic evaluation and in the diagnostic algorithm of glioma.</p><p><img src=\".\\cap\\PTEN-CEN10.png\" alt=\"PTEN-CEN10\" width=\"450\"></p>" },
   "RAD51B": { name: "RAD51B gene-rearrangement", type: "BREAK_APART", gene: "RAD51B", locus: "14q24.1", mfg: "Empire Genomics RAD51B Dual Color Break Apart Probe", orange: "centromere side, 5' of RAD51B", green: "telomere side, 3' of RAD51B", accredited: false, infoHtml: "<p>Orange Probe: centromere side, RAD51B 5' end<br>Green Probe: telomere side, RAD51B 3' end<br></p><p>might be uterine leiomyoma and some other sarcomas. <br></p><p><img src=\".\\cap\\RAD51B_BA_FISH.jpg\" alt=\"RAD51B break apart probe\" width=\"600\"></p><p><img src=\".\\cap\\RAD51B_partner.jpg\" alt=\"RAD51B partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p>" },
   "RAF1": { name: "RAF1 gene-rearrangement", type: "BREAK_APART", gene: "RAF1", locus: "3p25.1", mfg: "Empire Genomics RAF1 Dual Color Break Apart Probe", orange: "telomere side, 3' of RAF1", green: "centromere side, 5' of RAF1", accredited: false, infoHtml: "<p>Orange Probe: telomere side, RAF1 3' end<br>Green Probe: centromere side, RAF1 5' end<br></p><p>A subset of spindle cell tumours have been recently identified to harbor recurrent fusion genes, involving NTRK1/2/3, BRAF, RAF1, and RET. The precise classification of these fusion-positive tumours relies essentially on genomic profiling.</p><p><img src=\".\\cap\\RAF1-BA.png\" alt=\"RAF1 break apart probe\" width=\"600\"></p>" },
-  "RET": { name: "RET gene-rearrangement", type: "BREAK_APART", gene: "RET", locus: "10q11.21", mfg: "ZytoLight SPEC RET Dual Color Break Apart Probe", orange: "centromere side, 5' of RET", green: "telomere side, 3' of RET", accredited: false, infoHtml: "<p>potential pan cancer biomarker.</p><p>Orange Probe: centromere side, RET 5' end<br>Green Probe: telomere side, RET 3' end<br></p><p>The ZytoLight ® SPEC RET Dual Color Break Apart Probe is designed to detect translocations involving the chromosomal region 10q11.21 harboring the RET gene observed e.g. in lung adenocarcinoma.</p><p>Since in vitro studies showed transforming activity of KIF5B-RET fusions which could be suppressed by a tyrosine kinase inhibitor, it was assumed that the chimeric oncogene might be a promising molecular target for the treatment of lung cancer. The cut off is set as low as 15% tumor nuclei.</p><p><B>RET and 73 translocations/fusion partners</B> <BR> <table><tr><th>Partner Gene</th><th>Chr.</th><th>Location: band (bp)</th><th>Translocation / fusion gene</th><th>Disease</th></tr> <tr><td rowspan=\"2\"><B>TRIM33</B></td><td rowspan=\"3\"><div align=\"center\"><B>1</B></div></td><td rowspan=\"2\" >1p13.2 (114392777)</td><td rowspan=\"2\">t(1;10)(p13;q11) TRIM33/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>RASAL2</B></td><td>1q25.2 (178093729)</td><td>t(1;10)(q25;q11) RASAL2/RET</td><td>Soft tissue sarcoma</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td><B>EML4</B></td><td rowspan=\"2\"><div align=\"center\"><B>2</B></div></td><td>2p21 (42169338))</td><td>t(2;10)(p21;q11) EML4/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>EML6</B></td><td>2p16.1 (54725012</td><td>t(2;10)(p16;q11) EML6/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td><B>TFG</B></td><td rowspan=\"2\"><div align=\"center\"><B>3</B></div></td><td>3q12.2 (100709331)</td><td>t(3;10)(q12;q11) TFG/RET</td><td>Soft tissues: spindle cell tumors</td></tr> <tr><td><B>TBL1XR1</B></td><td>3q26.32 (177019355)</td><td>t(3;10)(q26;q11) TBL1XR1/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td><B>EPHA5</B></td><td><div align=\"center\"><B>4</B></div></td><td>4q13.1 (65319563)</td><td>t(4;10)(q13;q11) APHA5/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td><B>SQSTM1</B></td><td><div align=\"center\"><B>5</B></div></td><td>5q35.3 (179820842)</td><td>t(5;10)(q35;q11) SQSTM1/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td><B>KIF13A</B></td><td rowspan=\"7\"><div align=\"center\"><B>6</B></div></td><td>6p22.3 (17763693)</td><td>t(6;10)(p22;q11) KIF13A/RET</td><td>Lung: adenocarcinoma</td></tr> <tr><td rowspan=\"3\"><B>TRIM27</B></td><td rowspan=\"3\">6p22.1 (28903002)</td><td rowspan=\"3\">t(6;10)(p22;q11) TRIM27/RET</td><td>Salivary glands: intraductal carcinoma</td></tr> <tr><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td>Neuro-endocrine tumor: multiple endocrine neoplasia</td></tr> <tr><td><B>TBC1D32</B></td><td>6q22.31 (121079494)</td><td>t(6;10)(q22;q11) TBC1D32/RET</td><td>Lung: adenocarcinoma</td></tr> <tr><td><B>PTPRK</B></td><td>6q22.33 (127968779)</td><td>t(6;10)(q22;q11) PTPRK/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>FGFR1OP</B></td><td>6q27 (166,999,317)</td><td>t(6;10)(q27;q11) FGFR1OP/RET</td><td>Chronic myeloproliferative neoplasm</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td><B>CLIP2</B></td><td rowspan=\"5\"><div align=\"center\"><B>7</B></div></td><td>7q11.23 (74289475)</td><td>t(7;10)(q11;q11) CLIP2/RET</td><td>Soft tissues: spindle mesenchymal neoplasm</td></tr> <tr><td><B>CUX1</B></td><td>7q22.1 (101817602)</td><td>t(7;10)(q22,q11) CUX1/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td rowspan=\"2\"><B>TRIM24</B></td><td rowspan=\"2\">7q33 (138460334)</td><td rowspan=\"2\">t(7;10)(q33;q11) TRIM24/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>TAS2R38</B></td><td>7q34 (141972631)</td><td>t(7;10)(q34;q11) TAS2R38/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td rowspan=\"2\"><B>PCM1</B></td><td rowspan=\"4\"><div align=\"center\"><B>8</B></div></td><td rowspan=\"2\">8p22 (17922857)</td><td rowspan=\"2\">t(8;10)(p22;q11) PCM1/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>RBPMS</B></td><td>8p12 (30384501)</td><td>t(8;10)(p12;q11) RBPMS/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>HOOK3</B></td><td>8p11.21 (42896890)</td><td>t(8;10)(p11;q11) HOOK3/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td><B>FKBP15</B></td><td><div align=\"center\"><B>9</B></div></td><td>9q32 (113165520)</td><td>t(9;10)(q32;q11) FKBP15/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td><B>PRKCQ</B></td><td rowspan=\"42\"><div align=\"center\"><B>10</B></div></td><td><a name=\"RANGE!C37\" id=\"RANGE!C37\">10p15.1 (6427143)</a></td><td>t(10;10)(p15;q11) PRKCQ/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>TAF3 </B></td><td>10p14 (7818504)</td><td>t(10;10)(p14;q11) TAF3/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>CCDC3</B></td><td>10p13 (12896625)</td><td>t(10;10)(p13;q11) CCDC3/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>PRPF18</B></td><td>10p13 (13586939)</td><td>t(10;10)(p13;q11) PRPF18/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>FRMD4A</B></td><td>10p13 (13643706)</td><td>t(10;10)(p13;q11) FRMD4A/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td rowspan=\"2\"><B>KIAA1217</B></td><td rowspan=\"2\">10p12.2 (24208791)</td><td rowspan=\"2\">t(10;10)(p12;q11) KIAA1217/RET</td><td>Lung: adenocarcinoma</td></tr> <tr><td>Soft tissues: spindle mesenchymal neoplasm</td></tr> <tr><td><B>ANKRD26</B></td><td>10p12.1 (27004116) </td><td>t(10;10)(p12,q11) ANKRD26/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>ACBD5</B></td><td>10p12.1 (27195214)</td><td>t(10;10)(p12;q11) ACBD5/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>WAC</B></td><td>10p12.1 (28533492)</td><td>t(10;10)(p12;q11) WAC/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>ARHGAP12</B></td><td>10p11.22 (31805398)</td><td>t(10;10)(p11;q11) ARHGAP12/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td rowspan=\"3\"><B>KIF5B</B></td><td rowspan=\"3\">10p11.22 (32009010 )</td><td rowspan=\"3\">t(10;10)(p11;q11) KIF5B/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td>Skin: melanomas/Spitz tumors</td></tr> <tr><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>PARD3</B></td><td>10p11.22 (34109560)</td><td>t(10;10)(p11;q11) PARD3/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>CCNYL2</B></td><td>10q11.21 (42408174)</td><td>CCNYL2/RET (10q11)</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>RASGEF1A</B></td><td>10q11.21 (43194533)</td><td>RASGEF1A/RET (10q11)</td><td>Breast cancer</td></tr> <tr><td><B>RASSF4</B></td><td>10q11.21 (44959771)</td><td>RASSF4/RET (10q11)</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td rowspan=\"7\"><B>NCOA4</B></td><td rowspan=\"7\">10q11.23 (46005088)</td><td rowspan=\"7\">NCOA4/RET (10q11)</td><td>Breast cancer</td></tr> <tr><td>Colorectal cancer </td></tr> <tr><td>Lung: adenocarcinoma</td></tr> <tr><td>Ovary: Germ cell tumours </td></tr> <tr><td>Salivary glands: intraductal carcinoma</td></tr> <tr><td>Soft tissues: spindle cell tumors</td></tr> <tr><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>PRKG1</B></td><td>10q11.23 (51074474)</td><td>PRKG1/RET (10q11)</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>ANK3</B></td><td>10q21.2 (60026298)</td><td>t(10;10)(q11;q21) ANK3/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>SLC16A9 </B></td><td>10q21.2 (59650764)</td><td>t(10;10))(q11;q21) SLC16A9/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td rowspan=\"3\"><B>CCDC6</B></td><td rowspan=\"3\">10q21.2 (59788748)</td><td rowspan=\"3\">t(10;10)(q11;q21) CCDC6/RET</td><td>Colorectal cancer </td></tr> <tr><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>CTNNA3</B></td><td>10q21.3 (65912518)</td><td>t(10;10)(q11;q21) CTNNA3/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>SIRT1</B></td><td>10q21.3 (67884669)</td><td>t(10;10)(q11;q21) SIRT1/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td rowspan=\"2\"><B>RUFY2</B></td><td rowspan=\"2\">10q21.3 (68343518)</td><td rowspan=\"2\">t(10;10)(q11;q21) RUFY2/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>DYDC1</B></td><td>10q23.1 (80336106)</td><td>t(10;10)(q11;q23) DYDC1/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>SORBS1</B></td><td>10q24 (110005804)</td><td>t(10;10)(q11;q24) SORBS1/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>ADD3</B></td><td>10q25.1 (114161608)</td><td>t(10;10)(q11;q25) ADD3/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>CCDC186</B></td><td>10q25.3 (114294824)</td><td>t(10;10)(q11;q25) CCDC186/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>AFAP1L2</B></td><td>10q25.3 (126905409)</td><td>t(10;10)(q11;q25) AFAP1L2/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>DOCK1</B></td><td>10q26.2 (126905409)</td><td>t(10;10)(q11;q26) DOCK1/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>CLRN3</B></td><td>10q26.2 (127877841)</td><td>t(10;10)(q11;q26) CLRN3/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td><B>PPFIBP2</B></td><td rowspan=\"2\"><div align=\"center\"><B>11</B></div></td><td>11p15.4 (7513765)</td><td>t(10;11)(q11;p15) PPFIBP2/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>PICALM</B></td><td>11q14.2 (85957171)</td><td>t(10;11)(q11;q14) PICALM/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td><B>ETV6</B></td><td rowspan=\"6\"><div align=\"center\"><B>12</B></div></td><td>12p13.2 (11649854)</td><td>t(10;12)(q11;p13) ETV6/RET</td><td>Salivary glands: mammary analog secretory carcinoma</td></tr> <tr><td rowspan=\"3\"><B>ERC1</B></td><td rowspan=\"3\">12q13.33 (991208 )</td><td rowspan=\"3\">t(10;12)(q11;q13) ERC1/RET</td><td>Breast cancer</td></tr> <tr><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>ANKS1B</B></td><td>12q23.1 (98743974)</td><td>t(10;12)(q11;q23) ANKS1B/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>CLIP1</B></td><td>12q24.31 (122271434)</td><td>t(10;12)(q11;q24) CLIP1/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td><B>TSSK4</B></td><td rowspan=\"5\"><div align=\"center\"><B>14</B></div></td><td>14q12 (24205720)</td><td>t(10;14)(q11;q12) TSSK4/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>KTN1</B></td><td>14q22.3 (55580207)</td><td>t(10;14)(q11;q22) KTN1/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>CCDC88C</B></td><td>14q32.11 (91271323)</td><td>t(10;14)(q11;q32) CCDC88C/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td rowspan=\"2\"><B>GOLGA5</B></td><td rowspan=\"2\">14q32.12 (92794231)</td><td rowspan=\"2\">t(10;14)(q11;q32) GOLGA5/RET</td><td>Skin: melanomas/Spitz tumors</td></tr> <tr><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td><B>MYO5C</B></td><td rowspan=\"2\"><div align=\"center\"><B>15</B></div></td><td>15q21.2 (52192318)</td><td>t(10;15)(q11;q21) MYO5C/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td><B>AKAP13</B></td><td>15q25.3 (85380616)</td><td>t(10;15)(q11;q25) AKAP13/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td rowspan=\"2\"><B>MYH10</B></td><td rowspan=\"6\"><div align=\"center\"><B>17</B></div></td><td rowspan=\"2\">17p13.1 (8474205)</td><td rowspan=\"2\">t(10;17)(q11;p13) MYH10/RET</td><td>Soft tissues: Infantile myofibromatosis</td></tr> <tr><td>Soft tissues: spindle mesenchymal neoplasm</td></tr> <tr><td><B>MYH13</B></td><td>17p13.1 (10300866)</td><td>t(10;17)(q11;p13) MYH13/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>MPRIP</B></td><td>17p11.2 (17042760)</td><td>t(10;17)(q11;p11) MPRIP/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td rowspan=\"2\"><B>PRKAR1A</B></td><td rowspan=\"2\">17q24.2 (68512379)</td><td rowspan=\"2\">t(10;17)(q11;q24) PRKAR1A/RET</td><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td>Neuro-endocrine tumor</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td rowspan=\"3\"><B>RELCH (KIAA1468)</B></td><td rowspan=\"3\"><div align=\"center\"><B>18</B></div></td><td rowspan=\"3\">18q21.33 (62187291)</td><td rowspan=\"3\">t(10;18)(q11;q21) KIAA1468/RET</td><td>Lung: adenocarcinoma</td></tr> <tr><td>Lung: non-small cell lung carcinoma</td></tr> <tr><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td><B>LSM14A</B></td><td><div align=\"center\"><B>19</B></div></td><td>19q13.11 (34172447)</td><td>t(10;19)(q11;q13) LSM14A/RET</td><td>Lung: adenocarcinoma</td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td><B>RRBP1</B></td><td><div align=\"center\"><B>20</B></div></td><td>20p12.1 (17613678)</td><td>t(10;20)(q11;p12) RRBP1/RET</td><td>Colorectal cancer </td></tr> <tr><td></td><td><div align=\"center\"></div></td><td></td><td></td><td></td></tr> <tr><td><B>BCR</B></td><td rowspan=\"3\"><div align=\"center\"><B>22</B></div></td><td>22q11.23 (23180365)</td><td>t(10;22)(q11;q11) BCR/RET </td><td>Chronic myeloproliferative neoplasm</td></tr> <tr><td><B>SPECC1L</B></td><td>22q11.23 (24270817)</td><td>t(10;22)(q11;q11) SPECC1L/RET</td><td>Thyroid: papillary thyroid carcinoma</td></tr> <tr><td><B>TIMP3</B></td><td>22q12.3 (32800816)</td><td>t(10;22)(q11 ;q12) TIMP3/RET</td><td>Soft tissues: Inflammatory myofibroblastic tumor</td></tr></table></TD></TR></TABLE>adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\RET-BA.png\" alt=\"RET break apart\" width=\"450\"></p>" },
-  "ROS1": { name: "ROS1 gene-rearrangement (CAP Accredited)", type: "BREAK_APART", gene: "ROS1", locus: "6q22.1", mfg: "Vysis / ZytoLight SPEC ROS1 Dual Color Break Apart Probe", orange: "telomere side, 5' of ROS1", green: "centromere side, 3' of ROS1", accredited: true, infoHtml: "<p>for non-small cell lung carcinoma (CAP accredited test).</p><p>Orange Probe: telomere side, ROS1 5' end<br>Green Probe: centromere side, ROS1 3' end<br></p><p>The Vysis ROS1 Break Apart FISH Probe Kit or the ZytoLight ® SPEC ROS1 Dual Color Break Apart Probe is designed to detect ROS1 gene rearrangements at 6q22.1 involving the receptor tyrosine kinase (ROS1) gene. Rearrangement of the ROS1 gene occurs in:</p>- 0.2%-2.4% of Colorectal Cancers (CRC),<br>- 1%-2% of Non-Small Cell Lung Cancer (NSCLC) leading to its oncogenic activation<br>- Gastric Adenocarcinoma<br>- Various types of melanoma, inflammatory myofibroblastic tumor, and angiosarcoma<br>- Epithelioid hemangioendothelioma.<br></p><p><img src=\".\\cap\\ROS1-review.png\" alt=\"ROS1 review\" width=\"600\"><br>a) ROS1 fusions have been identified in several cancer types that occur in adults and/or children (shown on a body map). Upstream gene partners of ROS1 fusions found in specific cancer types are listed. Among these, CLIP1, KIF21A, ST13, TRIM24 and SLC6A17 (blue font) were identified within the cBioPortal database but have not been reported in peer-reviewed publications. In terms of the absolute number of patients affected, ROS1 fusions are most often found in non-small-cell lung cancers (NSCLCs) given the substantial global burden of this disease relative to that of other malignancies. According to data from the cBioPortal, 78% of patients found to have a ROS1 fusion in their cancer had lung adenocarcinoma, with other cancers accounting for the remaining 22%. The prevalence of ROS1 fusions is higher among certain rare cancers such as Spitzoid neoplasms and inflammatory myofibroblastic tumours (IMTs), which affect a smaller total number of patients as compared with NSCLC. The reported prevalence of ROS1 fusions is indicated for certain cancers in parentheses in the Figure. b) ROS1 fusion partner frequencies in ROS1-rearranged NSCLCs, adult glioblastomas, IMTs and Spitzoid neoplasms are shown in circular plots (percentages shown). Large-cohort studies are lacking for other cancer types, and frequency data are thus unavailable. See Supplementary Table 1 for data on median or aggregate frequencies for each cancer type. c) The locations of four major intronic breakpoints (within introns 31, 33, 34 or 35) that generate ROS1 fusions are indicated by arrows in the upper panel. The domain organization of recurrent ROS1 fusions in NSCLC, glioblastoma, IMT and Spitz tumours is shown in the lower panel. An intact ROS1 tyrosine kinase domain (KD) and the C-terminal domain (corresponding to exons 36–43) are included in all fusions. However, ROS1 fusions can also include a portion of the last fibronectin type III (FN) motif repeat (exon 32), the transmembrane (TM) domain (exon 33) and/or a portion of the juxtamembrane domain (exons 34 and 35) of ROS1; retention of portions of these domains does not seem to affect oncogenicity. The majority of NSCLC-associated ROS1 fusion partners lack dimerization motifs, suggesting that canonical dimerization might not be required for oncogenic activation. Distinct from the native receptor, ROS1 fusions might be activated simply by conformational changes induced by the removal of most of the extracellular domain and redirection of this activity to novel subcellular locations. d) The subcellular localizations of select ROS1 fusion proteins are depicted. CC, coiled-coil domain; FERM, band 4.1 homology and ezrin–radixin–moesin domain; PDZ, PSD95, Dlg1 and ZO-1 domain. (Drilon et al, 2021, Nature Reviews Clinical Oncology (18), pp.35–55.)</p><p><img src=\".\\cap\\ROS1-FISH.jpg\" alt=\"ROS1 break apart\" width=\"600\"><br>See also \"IASLC Atlas of ALK adn ROS1 testing in lung cancer 2e\".</p><p><img src=\".\\cap\\ROS1partners.jpg\" alt=\"ROS1 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\ROS1_BA_FISH_CE_ProbeMap_557kb_317kb_SOrange_and_SGreen.jpg\" alt=\"ROS1 break apart\" width=\"600\"><br>Vysis Probe</p><p><img src=\".\\cap\\ROS1-BA.jpg\" alt=\"ROS1 break apart\" width=\"450\"><br>ZytoLight Probe</p>" },
-  "SLC44A1": { name: "SLC44A1 gene-rearrangement", type: "BREAK_APART", gene: "SLC44A1", locus: "9q31.2", mfg: "Empire Genomics SLC44A1 Dual Color Break Apart Probe", orange: "centromere side, 5' of SLC44A1", green: "telomere side, 3' of SLC44A1", accredited: false, infoHtml: "<p>Orange Probe: centromere side, SLC44A1 5' end<br>Green Probe: telomere side, SLC44A1 3' end<br></p><p>Mixed neuronal-glial tumors are rare and challenging to subclassify. One recognized variant, papillary glioneuronal tumor (PGNT), is characterized by prominent pseudopapillary structures and glioneuronal elements. The t(9;17)(q31;q24) with the resultant novel fusion oncogene SLC44A1-PRKCA is the defining molecular feature of PGNT that may be responsible for its pathogenesis. Bridge et al Brain Pathol 2013 PMID: 22725730. </p><p>PRKCA break apart FISH and RT-PCR for the fusion transcript SLC44A1-PRKCA are also available in the lab.</p><p><img src=\".\\cap\\SLC44A1-BA.png\" alt=\"SLC44A1 break apart probe\" width=\"600\"></p>" },
-  "SS18": { name: "SS18 gene-rearrangement", type: "BREAK_APART", gene: "SS18", locus: "18q11.2", mfg: "ZytoLight SPEC SS18 Dual Color Break Apart Probe", orange: "telomere side, 5' of SS18", green: "centromere side, 3' of SS18", accredited: false, infoHtml: "<p>for synovial sarcoma.</p><p>Orange Probe: telomere side, SS18 5' end<br>Green Probe: centromere side, SS18 3' end<br></p><p>The ZytoLight ® SPEC SS18 Dual Color Break Apart Probe is designed to detect translocations involving the chromosomal region 18q11.2 harboring the SS18 gene. Translocations involving the region 18q11.2 are found in over 90% of synovial sarcoma. </p><p><img src=\".\\cap\\SS18partners.jpg\" alt=\"SS18 fusion partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\SS18-BA.png\" alt=\"SS18 break apart\" width=\"450\"></p>" },
-  "TFE3": { name: "TFE3 gene-rearrangement", type: "BREAK_APART", gene: "TFE3", locus: "Xp11.23", mfg: "ZytoLight SPEC TFE3 Dual Color Break Apart Probe", orange: "centromere side, 3' of TFE3", green: "telomere side, 5' of TFE3", accredited: false, infoHtml: "<p>for papillary RCC and alveolar soft part sarcoma.</p><p>Orange Probe: centromere side, TFE3 3' end<br>Green Probe: telomere side, TFE3 5' end<br></p><p>The ZytoLight ® SPEC TFE3 Dual Color Break Apart Probe is designed to detect translocations involving the chromosomal region Xp11.23 harboring the TFE3 gene. Translocations involving the chromosomal region Xp11.2 are frequently detected in some forms of renal cell carcinomas (e.g. papillary RCC), and in alveolar soft part sarcoma.</p><p><img src=\".\\cap\\TFE3partners.jpg\" alt=\"TFE3 fusion partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\TFE3-BA.png\" alt=\"TFE3 break apart\" width=\"450\"></p>" },
+  "RET": { name: "RET gene-rearrangement", type: "BREAK_APART", gene: "RET", locus: "10q11.21", mfg: "ZytoLight SPEC RET Dual Color Break Apart Probe", orange: "centromere side, 5' of RET", green: "telomere side, 3' of RET", accredited: false, infoHtml: "<p>potential pan cancer biomarker.</p><p>Orange Probe: centromere side, RET 5' end<br>Green Probe: telomere side, RET 3' end<br></p><p>The ZytoLight ® SPEC RET Dual Color Break Apart Probe is designed to detect translocations involving the chromosomal region 10q11.21 harboring the RET gene observed e.g. in lung adenocarcinoma.</p><p>Since in vitro studies showed transforming activity of KIF5B-RET fusions which could be suppressed by a tyrosine kinase inhibitor, it was assumed that the chimeric oncogene might be a promising molecular target for the treatment of lung cancer. The cut off is set as low as 15% tumor nuclei.</p><p><img src=\".\\cap\\RET-BA.png\" alt=\"RET break apart\" width=\"450\"></p>" },
+  "ROS1": { name: "ROS1 gene-rearrangement (CAP Accredited)", type: "BREAK_APART", gene: "ROS1", locus: "6q22.1", mfg: "Vysis / ZytoLight SPEC ROS1 Dual Color Break Apart Probe", orange: "telomere side, 5' of ROS1", green: "centromere side, 3' of ROS1", accredited: true, infoHtml: "<p>for non-small cell lung carcinoma (CAP accredited test).</p><p>Orange Probe: telomere side, ROS1 5' end<br>Green Probe: centromere side, ROS1 3' end<br></p><p>The Vysis ROS1 Break Apart FISH Probe Kit or the ZytoLight ® SPEC ROS1 Dual Color Break Apart Probe is designed to detect ROS1 gene rearrangements at 6q22.1 involving the receptor tyrosine kinase (ROS1) gene.</p><p><img src=\".\\cap\\ROS1-review.png\" alt=\"ROS1 review\" width=\"600\"><br><img src=\".\\cap\\ROS1-FISH.jpg\" alt=\"ROS1 break apart\" width=\"600\"><br><img src=\".\\cap\\ROS1partners.jpg\" alt=\"ROS1 partners\" width=\"600\"><br><img src=\".\\cap\\ROS1_BA_FISH_CE_ProbeMap_557kb_317kb_SOrange_and_SGreen.jpg\" alt=\"ROS1 break apart\" width=\"600\"><br><img src=\".\\cap\\ROS1-BA.jpg\" alt=\"ROS1 break apart\" width=\"450\"></p>" },
+  "SLC44A1": { name: "SLC44A1 gene-rearrangement", type: "BREAK_APART", gene: "SLC44A1", locus: "9q31.2", mfg: "Empire Genomics SLC44A1 Dual Color Break Apart Probe", orange: "centromere side, 5' of SLC44A1", green: "telomere side, 3' of SLC44A1", accredited: false, infoHtml: "<p>Orange Probe: centromere side, SLC44A1 5' end<br>Green Probe: telomere side, SLC44A1 3' end<br></p><p>Mixed neuronal-glial tumors are rare and challenging to subclassify. One recognized variant, papillary glioneuronal tumor (PGNT), is characterized by prominent pseudopapillary structures and glioneuronal elements. The t(9;17)(q31;q24) with the resultant novel fusion oncogene SLC44A1-PRKCA is the defining molecular feature of PGNT.</p><p><img src=\".\\cap\\SLC44A1-BA.png\" alt=\"SLC44A1 break apart probe\" width=\"600\"></p>" },
+  "SS18": { name: "SS18 gene-rearrangement", type: "BREAK_APART", gene: "SS18", locus: "18q11.2", mfg: "ZytoLight SPEC SS18 Dual Color Break Apart Probe", orange: "telomere side, 5' of SS18", green: "centromere side, 3' of SS18", accredited: false, infoHtml: "<p>for synovial sarcoma.</p><p>Orange Probe: telomere side, SS18 5' end<br>Green Probe: centromere side, SS18 3' end<br></p><p>The ZytoLight ® SPEC SS18 Dual Color Break Apart Probe is designed to detect translocations involving the chromosomal region 18q11.2 harboring the SS18 gene. Translocations involving the region 18q11.2 are found in over 90% of synovial sarcoma.</p><p><img src=\".\\cap\\SS18partners.jpg\" alt=\"SS18 fusion partners\" width=\"600\"><br><img src=\".\\cap\\SS18-BA.png\" alt=\"SS18 break apart\" width=\"450\"></p>" },
+  "TFE3": { name: "TFE3 gene-rearrangement", type: "BREAK_APART", gene: "TFE3", locus: "Xp11.23", mfg: "ZytoLight SPEC TFE3 Dual Color Break Apart Probe", orange: "centromere side, 3' of TFE3", green: "telomere side, 5' of TFE3", accredited: false, infoHtml: "<p>for papillary RCC and alveolar soft part sarcoma.</p><p>Orange Probe: centromere side, TFE3 3' end<br>Green Probe: telomere side, TFE3 5' end<br></p><p>The ZytoLight ® SPEC TFE3 Dual Color Break Apart Probe is designed to detect translocations involving the chromosomal region Xp11.23 harboring the TFE3 gene.</p><p><img src=\".\\cap\\TFE3partners.jpg\" alt=\"TFE3 fusion partners\" width=\"600\"><br><img src=\".\\cap\\TFE3-BA.png\" alt=\"TFE3 break apart\" width=\"450\"></p>" },
   "TFEB": { name: "TFEB gene-rearrangement", type: "BREAK_APART", gene: "TFEB", locus: "6p21.1", mfg: "Empire Genomics TFEB Dual Color Break Apart Probe", orange: "centromere side, 3' of TFEB", green: "telomere side, 5' of TFEB", accredited: false, infoHtml: "<p>Orange Probe: centromere side, TFEB 3' end<br>Green Probe: telomere side, TFEB 5' end<br></p><p>For RCC typing.</p><p><img src=\".\\cap\\TFEB-BA_ORGR.png\" alt=\"TFEB break apart probe\" width=\"600\"></p>" },
-  "TGFBR3": { name: "TGFBR3 gene-rearrangement", type: "BREAK_APART", gene: "TGFBR3", locus: "1p22.1", mfg: "Empire Genomics TGFBR3 Dual Color Break Apart Probe", orange: "telomere side, 5' of TGFBR3", green: "centromere side, 3' of TGFBR3", accredited: false, infoHtml: "<p>Orange Probe: teloomere side, TGFBR3 5' end<br>Green Probe : centromere side, TGFBR3 3' end<br></p><p>might be many sarcomas, e.g. Myxoinflammatory Fibroblastic Sarcoma and Hemosiderotic Fibrolipomatous Tumor.<br></p><p><img src=\".\\cap\\TBFBR3_BA_FISH.jpg\" alt=\"TGFBR3 break apart probe\" width=\"600\"></p><p><img src=\".\\cap\\TGFBR3_partners.jpg\" alt=\"TGFBR3 partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p>" },
-  "USP6": { name: "USP6 gene-rearrangement", type: "BREAK_APART", gene: "USP6", locus: "17p13.2", mfg: "ZytoLight SPEC USP6 Dual Color Break Apart Probe", orange: "centromere side, 3' of USP6", green: "telomere side, 5' of USP6", accredited: false, infoHtml: "<p>for nodular fasciitis and primary ABC, and the group of USP6-rearranged lesions (giant cell lesion of the small bones, myositis ossificans, fibro-osseous pseudotumor of digits and fibroma of tendon shealth)</p><p>Orange Probe: centromere side, USP6 3' end<br>Green Probe: telomere side, USP6 5' end<br></p><p>The ZytoLight ® SPEC USP6 Dual Color Break Apart Probe is designed to detect translocations involving the USP6 gene, at chromosome location, 17p13.2. Translocations affecting USP6 have been found in primary aneurysmal bone cysts (ABC) and nodular fasciitis (NF).</p><p><img src=\".\\cap\\USP6partners.jpg\" alt=\"USP6 fusion partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\USP6-BA.png\" alt=\"USP6 break apart\" width=\"450\"></p>" },
-  "WWTR1": { name: "WWTR1 gene-rearrangement", type: "BREAK_APART", gene: "WWTR1", locus: "3q25.1", mfg: "ZytoLight SPEC WWTR1 Dual Color Break Apart Probe", orange: "telomere side, 5' of WWTR1", green: "centromere side, 3' of WWTR1", accredited: false, infoHtml: "<p>for epithelioid hemangioendothelioma.</p><p>Orange Probe: telomere side, WWTR1 5' end<br>Green Probe: centromere side, WWTR1 3' end<br></p><p>The ZytoLight ® SPEC WWTR1 Dual Color Break Apart Probe is designed for the detection of translocations involving the chromosomal region 3q25.1 harboring the WWTR1 gene. The recurrent translocation t(1;3)(p36.3;q25.1) was identified in approximately 90% of epithelioid hemangioendothelioma (EHE) cases, but not in other vascular tumors. Another known fusion is YAP1-TFE3, which can co-exist with WWTR1-CAMTA1 translocation.</p><p><img src=\".\\cap\\WWTR1-BA.png\" alt=\"WWTR1 break apart\" width=\"450\"></p>" },
-  "YWHAE": { name: "YWHAE gene-rearrangement", type: "BREAK_APART", gene: "YWHAE", locus: "17p13.3", mfg: "ZytoLight SPEC YWHAE Dual Color Break Apart Probe", orange: "telomere side, 3' of YWHAE", green: "centromere side, 5' of YWHAE", accredited: false, infoHtml: "<p>for high-grade endometrial stromal sarcoma.</p><p>Orange Probe: telomere side, YWHAE 3' end<br>Green Probe: centromere side, YWHAE 5' end<br></p><p>The ZytoLight ® SPEC YWHAE Dual Color Break Apart Probe is designed to detect rearrangements involving the chromosomal region 17p13.3 harboring the YWHAE gene. Altered expression of 14-3-3 family proteins is associated with development and progression of cancer. The fusion between YWHAE and one of the FAM22 family members (FAM22A or FAM22B) caused by a t(10;17)(q22;p13) has been identified in high-grade endometrial stromal sarcoma (ESS) as well as in clear cell sarcoma of the kidney (CCSK).</p><p>Official Full Name: YWHAE tyrosine 3-monooxygenase/tryptophan 5-monooxygenase activation protein epsilon <br>Locus: 17p13.3</p><p><img src=\".\\cap\\YWHAEpartners.jpg\" alt=\"YWHAE fusion partners\" width=\"600\">adapted from \"Atlas of Genetics and Cytogenetics in Oncology and Haematology\"</p><p><img src=\".\\cap\\YWHAE-BA.png\" alt=\"YWHAE break apart\" width=\"450\"></p>" }
+  "TGFBR3": { name: "TGFBR3 gene-rearrangement", type: "BREAK_APART", gene: "TGFBR3", locus: "1p22.1", mfg: "Empire Genomics TGFBR3 Dual Color Break Apart Probe", orange: "telomere side, 5' of TGFBR3", green: "centromere side, 3' of TGFBR3", accredited: false, infoHtml: "<p>Orange Probe: telomere side, TGFBR3 5' end<br>Green Probe: centromere side, TGFBR3 3' end<br></p><p>might be many sarcomas, e.g. Myxoinflammatory Fibroblastic Sarcoma and Hemosiderotic Fibrolipomatous Tumor.</p><p><img src=\".\\cap\\TBFBR3_BA_FISH.jpg\" alt=\"TGFBR3 break apart probe\" width=\"600\"><br><img src=\".\\cap\\TGFBR3_partners.jpg\" alt=\"TGFBR3 partners\" width=\"600\"></p>" },
+  "USP6": { name: "USP6 gene-rearrangement", type: "BREAK_APART", gene: "USP6", locus: "17p13.2", mfg: "ZytoLight SPEC USP6 Dual Color Break Apart Probe", orange: "centromere side, 3' of USP6", green: "telomere side, 5' of USP6", accredited: false, infoHtml: "<p>for nodular fasciitis and primary ABC, and the group of USP6-rearranged lesions.</p><p>Orange Probe: centromere side, USP6 3' end<br>Green Probe: telomere side, USP6 5' end<br></p><p>The ZytoLight ® SPEC USP6 Dual Color Break Apart Probe is designed to detect translocations involving the USP6 gene at chromosome location 17p13.2.</p><p><img src=\".\\cap\\USP6partners.jpg\" alt=\"USP6 fusion partners\" width=\"600\"><br><img src=\".\\cap\\USP6-BA.png\" alt=\"USP6 break apart\" width=\"450\"></p>" },
+  "WWTR1": { name: "WWTR1 gene-rearrangement", type: "BREAK_APART", gene: "WWTR1", locus: "3q25.1", mfg: "ZytoLight SPEC WWTR1 Dual Color Break Apart Probe", orange: "telomere side, 5' of WWTR1", green: "centromere side, 3' of WWTR1", accredited: false, infoHtml: "<p>for epithelioid hemangioendothelioma.</p><p>Orange Probe: telomere side, WWTR1 5' end<br>Green Probe: centromere side, WWTR1 3' end<br></p><p>The ZytoLight ® SPEC WWTR1 Dual Color Break Apart Probe is designed for the detection of translocations involving the chromosomal region 3q25.1 harboring the WWTR1 gene.</p><p><img src=\".\\cap\\WWTR1-BA.png\" alt=\"WWTR1 break apart\" width=\"450\"></p>" },
+  "YWHAE": { name: "YWHAE gene-rearrangement", type: "BREAK_APART", gene: "YWHAE", locus: "17p13.3", mfg: "ZytoLight SPEC YWHAE Dual Color Break Apart Probe", orange: "telomere side, 3' of YWHAE", green: "centromere side, 5' of YWHAE", accredited: false, infoHtml: "<p>for high-grade endometrial stromal sarcoma.</p><p>Orange Probe: telomere side, YWHAE 3' end<br>Green Probe: centromere side, YWHAE 5' end<br></p><p>The ZytoLight ® SPEC YWHAE Dual Color Break Apart Probe is designed to detect rearrangements involving the chromosomal region 17p13.3 harboring the YWHAE gene.</p><p><img src=\".\\cap\\YWHAEpartners.jpg\" alt=\"YWHAE fusion partners\" width=\"600\"><br><img src=\".\\cap\\YWHAE-BA.png\" alt=\"YWHAE break apart\" width=\"450\"></p>" }
 };
 
 function build1p19qSheetGrid(sheetPrefix, numCells) {
@@ -269,10 +361,10 @@ function toggle1p19qCalculator() {
   var isHidden = (box.style.display === "none" || window.getComputedStyle(box).display === "none");
   if (isHidden) {
     box.style.display = "block";
-    if (btn) btn.innerText = "- Hide 1p/19q Excel Cell Calculator";
+    if (btn) btn.innerText = "- Hide 1p/19q Calculator";
   } else {
     box.style.display = "none";
-    if (btn) btn.innerText = "+ Open 1p/19q Excel Cell Calculator";
+    if (btn) btn.innerText = "+ Open 1p/19q Calculator";
   }
 }
 
@@ -540,6 +632,22 @@ function calcGridLive(prefix) {
   }
 }
 
+
+function onMdm2KitChange() {
+  var kit = document.getElementById("mdm2KitSelect").value;
+  var test = fishDatabase["MDM2"];
+  if (!test) return;
+  if (kit === "vysis") {
+    test.mfg = "Vysis LSI MDM2 / CEP 12 Dual Color Probe";
+    test.orange = "covering MDM2 gene (~209 kb) at 12q15";
+    test.green = "CEP 12 (12p11.1-q11)";
+  } else {
+    test.mfg = "ZytoLight SPEC MDM2/CEN 12 Dual Color Probe";
+    test.orange = "CEN 12 (D12Z3)";
+    test.green = "covering MDM2 gene at 12q15";
+  }
+}
+
 function onTestChange() {
   var testKey = document.getElementById("probeSelect").value;
   var stdRow = document.getElementById("stdScoringRow");
@@ -571,6 +679,11 @@ function onTestChange() {
     autoCalcDel();
   } else if (test.type === "AMPLIFICATION") {
     ampRow.className = "";
+    var kitRow = document.getElementById("mdm2KitSelectorRow");
+    if (kitRow) {
+      kitRow.className = (testKey === "MDM2") ? "" : "hidden";
+      if (testKey === "MDM2") onMdm2KitChange();
+    }
     autoCalcAmp();
   } else {
     stdRow.className = "";
@@ -620,18 +733,43 @@ function autoCalcDel() {
 }
 
 function autoCalcAmp() {
+  var testKey = document.getElementById("probeSelect").value;
   var ratio = parseFloat(document.getElementById("ampRatio").value) || 1.0;
   var pct6 = parseFloat(document.getElementById("pct6Signals").value) || 0;
+  var blockPct = parseFloat(document.getElementById("blockAmpPct").value) || 0;
+  var effectiveAmpCellPct = Math.max(pct6, blockPct);
+
   var rAmpPos = document.getElementById("vAmpPos");
   var rAmpEquiv = document.getElementById("vAmpEquiv");
   var rAmpNeg = document.getElementById("vAmpNeg");
+  var lblPos = document.getElementById("lblAmpPos");
+  var lblEquiv = document.getElementById("lblAmpEquiv");
+  var lblNeg = document.getElementById("lblAmpNeg");
 
-  if (ratio >= 2.0 || pct6 >= 10.0) {
-    rAmpPos.checked = true;
-  } else if (ratio >= 1.8 && ratio < 2.0) {
-    rAmpEquiv.checked = true;
+  if (testKey === "EGFR" || testKey === "MDM2") {
+    if (lblPos) lblPos.innerText = "Amplified (≥50% cells with ≥6 signals / block amp or Ratio ≥2.0)";
+    if (lblEquiv) lblEquiv.innerText = "Equivocal (20-49% cells or Ratio 1.8 - 1.99)";
+    if (lblNeg) lblNeg.innerText = "Negative (<20% cells and Ratio <1.8)";
+
+    if (effectiveAmpCellPct >= 50.0 || ratio >= 2.0) {
+      rAmpPos.checked = true;
+    } else if (effectiveAmpCellPct >= 20.0 || (ratio >= 1.8 && ratio < 2.0)) {
+      rAmpEquiv.checked = true;
+    } else {
+      rAmpNeg.checked = true;
+    }
   } else {
-    rAmpNeg.checked = true;
+    if (lblPos) lblPos.innerText = "Amplified (Ratio ≥2.0 or ≥10% cells ≥6 signals / block amp)";
+    if (lblEquiv) lblEquiv.innerText = "Equivocal (Ratio 1.8 - 1.99)";
+    if (lblNeg) lblNeg.innerText = "Negative (<1.8)";
+
+    if (ratio >= 2.0 || effectiveAmpCellPct >= 10.0) {
+      rAmpPos.checked = true;
+    } else if (ratio >= 1.8 && ratio < 2.0) {
+      rAmpEquiv.checked = true;
+    } else {
+      rAmpNeg.checked = true;
+    }
   }
 }
 
@@ -720,6 +858,8 @@ function updateDescription(frm) {
     template += "            Neoplastic cellularity " + cellularity + " was noted in the marked area on the slide.\n";
     template += "CONTROL   : FAILED\n";
     template += "RESULTS   : Control hybridization failed or hybridization signals were unsatisfactory for scoring.\n\n";
+    template += "Reference range:\n";
+    template += "- Internal and external controls must pass with clear hybridisation signals before scoring.\n\n";
     template += site + ", " + accession + ", for " + (test.type === "1p19q" ? "1p/19q co-deletion" : test.gene) + " FISH test:\n";
     template += "- " + failedText + "\n\n";
     template += "The test was developed by the laboratory and the performance characteristics were determined by the Molecular Pathology Laboratory, Division of Anatomical Pathology, Queen Mary Hospital, Hong Kong. " + accCreditText;
@@ -773,15 +913,23 @@ function updateDescription(frm) {
       if (frm.verdictDel[i].checked) { delVerdict = frm.verdictDel[i].value; break; }
     }
 
-    var bannerText = delVerdict === "HOMOZYGOUS_DEL" ? "POSITIVE for " + test.gene + " homozygous deletion" :
-                     delVerdict === "HETEROZYGOUS_DEL" ? "POSITIVE for " + test.gene + " hemizygous deletion" :
-                     delVerdict === "EQUIVOCAL" ? "EQUIVOCAL for " + test.gene + " deletion" : "NEGATIVE for " + test.gene + " deletion";
+    var chr10Status = (meanCen10 <= 1.75) ? "POSITIVE for Chromosome 10 loss" :
+                      (meanCen10 < 1.85)  ? "EQUIVOCAL for Chromosome 10 loss" :
+                                            "NEGATIVE for Chromosome 10 loss";
+
+    var bannerText = delVerdict === "HOMOZYGOUS_DEL" ? "POSITIVE for " + test.gene + " homozygous deletion." :
+                     delVerdict === "HETEROZYGOUS_DEL" ? "POSITIVE for " + test.gene + " hemizygous deletion." :
+                     delVerdict === "EQUIVOCAL" ? "EQUIVOCAL for " + test.gene + " homozygous deletion." : "NEGATIVE for " + test.gene + " homozygous deletion.";
+
+    if (testKey === "PTEN") {
+      bannerText += "\n" + chr10Status + ".";
+    }
 
     var diagText = delVerdict === "HOMOZYGOUS_DEL" ? "POSITIVE for homozygous deletion in the " + test.gene + " gene." :
                    delVerdict === "HETEROZYGOUS_DEL" ? "POSITIVE for hemizygous deletion in the " + test.gene + " gene." :
-                   delVerdict === "EQUIVOCAL" ? "EQUIVOCAL for deletion in the " + test.gene + " gene." : "NEGATIVE for deletion in the " + test.gene + " gene.";
+                   delVerdict === "EQUIVOCAL" ? "EQUIVOCAL for homozygous deletion in the " + test.gene + " gene." : "NEGATIVE for homozygous deletion in the " + test.gene + " gene.";
 
-    template += bannerText + ".\n\n";
+    template += bannerText + "\n\n";
     template += "METHOD    : Fluorescence in situ hybridization (FISH) using " + test.mfg + "\n";
     template += "            Orange Probe : " + test.orange + "\n";
     template += "            Green Probe  : " + test.green + "\n";
@@ -794,15 +942,24 @@ function updateDescription(frm) {
 
     if (testKey === "PTEN") {
       template += "            - Mean CEN 10 copy number per nucleus: " + meanCen10.toFixed(2) + " (Chromosome 10 loss assessment)\n";
+      diagText += " " + chr10Status + ".";
     }
 
-    template += "\n" + site + ", " + accession + ", for " + test.gene + " deletion FISH test:\n";
+    template += "\nReference range:\n";
+    template += "- Homozygous deletion: >=30% of nuclei showing 0 target signals with >=2 reference signals.\n";
+    template += "- Hemizygous deletion: >=40% of nuclei showing 1 target signal with >=2 reference signals (Equivocal: 20-39%; Negative: <20%).\n";
+    if (testKey === "PTEN") {
+      template += "- Chromosome 10 loss (CEN 10): Positive if mean CEN 10 <= 1.75 / nucleus; Equivocal if 1.76 - 1.84 / nucleus; Negative if >= 1.85 / nucleus.\n";
+    }
+    template += "\n";
+    template += site + ", " + accession + ", for " + test.gene + " deletion FISH test:\n";
     template += "- " + diagText + "\n\n";
     template += "The test was developed by the laboratory and the performance characteristics were determined by the Molecular Pathology Laboratory, Division of Anatomical Pathology, Queen Mary Hospital, Hong Kong. " + accCreditText;
 
   } else if (test.type === "AMPLIFICATION") {
     var ampRatio = parseFloat(frm.ampRatio.value) || 1.0;
     var pct6 = parseFloat(frm.pct6Signals.value) || 0;
+    var blockPct = parseFloat(frm.blockAmpPct.value) || 0;
     var meanCen7 = parseFloat(frm.meanCen7.value) || 2.0;
 
     var ampVerdict = "NEGATIVE";
@@ -810,13 +967,21 @@ function updateDescription(frm) {
       if (frm.verdictAmp[i].checked) { ampVerdict = frm.verdictAmp[i].value; break; }
     }
 
-    var bannerText = ampVerdict === "POSITIVE" ? "POSITIVE for " + test.gene + " amplification" :
-                     ampVerdict === "EQUIVOCAL" ? "EQUIVOCAL for " + test.gene + " amplification" : "NEGATIVE for " + test.gene + " amplification";
+    var chr7Status = (meanCen7 >= 2.25) ? "POSITIVE for Chromosome 7 gain" :
+                     (meanCen7 > 2.15)  ? "EQUIVOCAL for Chromosome 7 gain" :
+                                          "NEGATIVE for Chromosome 7 gain";
+
+    var bannerText = ampVerdict === "POSITIVE" ? "POSITIVE for " + test.gene + " amplification." :
+                     ampVerdict === "EQUIVOCAL" ? "EQUIVOCAL for " + test.gene + " amplification." : "NEGATIVE for " + test.gene + " amplification.";
+
+    if (testKey === "EGFR") {
+      bannerText += "\n" + chr7Status + ".";
+    }
 
     var diagText = ampVerdict === "POSITIVE" ? "POSITIVE for amplification in the " + test.gene + " gene." :
                    ampVerdict === "EQUIVOCAL" ? "EQUIVOCAL for amplification in the " + test.gene + " gene." : "NEGATIVE for amplification in the " + test.gene + " gene.";
 
-    template += bannerText + ".\n\n";
+    template += bannerText + "\n\n";
     template += "METHOD    : Fluorescence in situ hybridization (FISH) using " + test.mfg + "\n";
     template += "            Orange Probe : " + test.orange + "\n";
     template += "            Green Probe  : " + test.green + "\n";
@@ -826,12 +991,26 @@ function updateDescription(frm) {
     template += "RESULTS   : Total 50 interphase tumor nuclei were enumerated.\n";
     template += "            - Mean Target to Control Ratio (" + test.gene + " / CEN): " + ampRatio.toFixed(2) + "\n";
     template += "            - Percentage of nuclei with >= 6 target signals: " + pct6.toFixed(1) + "%\n";
+    template += "            - Percentage of nuclei with signal aggregation / block amplification: " + blockPct.toFixed(1) + "%\n";
 
     if (testKey === "EGFR") {
       template += "            - Mean CEN 7 copy number per nucleus: " + meanCen7.toFixed(2) + " (Chromosome 7 gain assessment)\n";
+      diagText += " " + chr7Status + ".";
     }
 
-    template += "\n" + site + ", " + accession + ", for " + test.gene + " amplification FISH test:\n";
+    template += "\nReference range:\n";
+    if (testKey === "EGFR" || testKey === "MDM2") {
+      template += "- Amplification: >= 50% of nuclei with >= 6 target signals or signal aggregation / block amplification, OR Target/Control ratio >= 2.0.\n";
+      template += "- Equivocal: 20 - 49% of nuclei with >= 6 target signals or Target/Control ratio 1.80 - 1.99; Negative: < 20% and ratio < 1.80.\n";
+    } else {
+      template += "- Amplification: Target/Control ratio >= 2.0 OR >= 10% of nuclei with >= 6 target signals or signal aggregation / block amplification.\n";
+      template += "- Equivocal: Target/Control ratio 1.80 - 1.99; Negative: Target/Control ratio < 1.80.\n";
+    }
+    if (testKey === "EGFR") {
+      template += "- Chromosome 7 gain (CEN 7): Positive if mean CEN 7 >= 2.25 / nucleus; Equivocal if 2.16 - 2.24 / nucleus; Negative if <= 2.15 / nucleus.\n";
+    }
+    template += "\n";
+    template += site + ", " + accession + ", for " + test.gene + " amplification FISH test:\n";
     template += "- " + diagText + "\n\n";
     template += "The test was developed by the laboratory and the performance characteristics were determined by the Molecular Pathology Laboratory, Division of Anatomical Pathology, Queen Mary Hospital, Hong Kong. " + accCreditText;
 
@@ -861,8 +1040,12 @@ function updateDescription(frm) {
 
     if (test.type === "BREAK_APART") {
       template += "RESULTS   : Total " + totalCount + " interphase tumor nuclei were examined. About " + pct + "% of these nuclei showed unpaired signals, " + verbStatus + " gene-rearrangement involving the " + test.gene + " gene, at chromosome location " + test.locus + ".\n\n";
+      template += "Reference range:\n";
+      template += "- Positive: >=15% of nuclei with unpaired/split signals; Equivocal: 10-14%; Negative: <10%.\n\n";
     } else {
       template += "RESULTS   : Total " + totalCount + " interphase lesional cells nuclei were examined and over " + pct + "% of these nuclei showed paired green-red/yellow signals, " + verbStatus + " translocation involving fusion of the " + test.gene + " genes.\n\n";
+      template += "Reference range:\n";
+      template += "- Positive: >=10% of nuclei with dual fusion signals; Equivocal: 5-9%; Negative: <5%.\n\n";
     }
 
     template += site + ", " + accession + ", for " + test.gene + " FISH test:\n";
@@ -878,6 +1061,282 @@ function CopyToClipboard() {
   copyText.select();
   document.execCommand("copy");
   alert("Report copied to clipboard");
+}
+
+
+function applyRoiScorerData(data) {
+  if (!data || typeof data !== "object") {
+    alert("Invalid ROI Scorer JSON payload.");
+    return;
+  }
+  var frm = document.getElementById("fishForm");
+  var info = data.caseInfo || {};
+  var bridge = data.reportingBridge || {};
+  var sum = data.summary || {};
+
+  // 1. Match probe key in #probeSelect
+  var rawProbe = (bridge.probeKey || info.probe || "").trim();
+  if (rawProbe) {
+    var sel = document.getElementById("probeSelect");
+    var norm = rawProbe.toUpperCase().replace(/[^A-Z0-9_]/g, "_");
+    var matched = false;
+    for (var i = 0; i < sel.options.length; i++) {
+      var optVal = sel.options[i].value.toUpperCase();
+      if (optVal === rawProbe.toUpperCase() || optVal === norm) {
+        sel.value = sel.options[i].value;
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) {
+      for (var j = 0; j < sel.options.length; j++) {
+        if (sel.options[j].value.toUpperCase().indexOf(norm) !== -1) {
+          sel.value = sel.options[j].value;
+          matched = true;
+          break;
+        }
+      }
+    }
+    onTestChange();
+  }
+
+  // 2. Populate Specimen / Accession No.
+  var acc = bridge.accessionNo || info.specId || "";
+  if (acc) {
+    frm.accessionNo.value = acc;
+  }
+  frm.controlStatus.value = "PASSED";
+
+  // 3. Populate probe-specific scoring grids & summary metrics
+  var testKey = document.getElementById("probeSelect").value;
+  var test = fishDatabase[testKey];
+  var allRois = Array.isArray(data.rois) ? data.rois : [];
+
+  if (test && test.type === "1p19q") {
+    var p1Cells = [];
+    var p19Cells = [];
+    for (var r = 0; r < allRois.length; r++) {
+      var roi = allRois[r];
+      var cells = Array.isArray(roi.nuclei) ? roi.nuclei : [];
+      for (var c = 0; c < cells.length; c++) {
+        var cell = cells[c];
+        var arm = (cell.p19Set || roi.p19Set || "p1").toLowerCase();
+        var oVal = (parseFloat(cell.r) || 0) + (parseFloat(cell.f) || 0);
+        var gVal = (parseFloat(cell.g) || 0) + (parseFloat(cell.f) || 0);
+        if (arm === "p19") p19Cells.push([oVal, gVal]);
+        else p1Cells.push([oVal, gVal]);
+      }
+    }
+
+    var maxLen = Math.max(p1Cells.length, p19Cells.length);
+    var gridSize = maxLen > 50 ? 100 : 50;
+    document.getElementById("p19CellCount").value = String(gridSize);
+    rebuild1p19qGrids();
+
+    for (var idx1 = 0; idx1 < Math.min(p1Cells.length, gridSize); idx1++) {
+      var oEl1 = document.getElementById("p1_c" + (idx1 + 1) + "_o");
+      var gEl1 = document.getElementById("p1_c" + (idx1 + 1) + "_g");
+      if (oEl1) oEl1.value = p1Cells[idx1][0];
+      if (gEl1) gEl1.value = p1Cells[idx1][1];
+    }
+    for (var idx19 = 0; idx19 < Math.min(p19Cells.length, gridSize); idx19++) {
+      var oEl19 = document.getElementById("p19_c" + (idx19 + 1) + "_o");
+      var gEl19 = document.getElementById("p19_c" + (idx19 + 1) + "_g");
+      if (oEl19) oEl19.value = p19Cells[idx19][0];
+      if (gEl19) gEl19.value = p19Cells[idx19][1];
+    }
+
+    if (p1Cells.length > 0 || p19Cells.length > 0) {
+      calc1p19qExcel();
+    } else if (bridge.p1p19q) {
+      document.getElementById("ratio1p1q").value = Number(bridge.p1p19q.ratio1p1q || 0).toFixed(2);
+      document.getElementById("pct1q1p").value = Number(bridge.p1p19q.pct1q1p || 0).toFixed(1);
+      document.getElementById("ratio19q19p").value = Number(bridge.p1p19q.ratio19q19p || 0).toFixed(2);
+      document.getElementById("pct19p19q").value = Number(bridge.p1p19q.pct19p19q || 0).toFixed(1);
+      autoCalc1p19q();
+    }
+  } else if (test && (test.type === "AMPLIFICATION" || test.type === "DELETION")) {
+    var prefix = (test.type === "AMPLIFICATION") ? "amp" : "del";
+    var flatCells = [];
+    for (var r2 = 0; r2 < allRois.length; r2++) {
+      var nList = Array.isArray(allRois[r2].nuclei) ? allRois[r2].nuclei : [];
+      for (var c2 = 0; c2 < nList.length; c2++) {
+        var n = nList[c2];
+        var gTot = (parseFloat(n.g) || 0) + (parseFloat(n.f) || 0);
+        var rTot = (parseFloat(n.r) || 0) + (parseFloat(n.f) || 0);
+        // Orange/Red is target for ERBB2/ERBB3/ERBB4/KRAS/MYCN/Vysis, Green is target for ZytoLight MDM2/EGFR/MET/BRAF/FGFR1/CDKN2A/PTEN
+        var orangeIsTarget = (test.orange && test.orange.toUpperCase().indexOf("CEN") === -1 && test.orange.toUpperCase().indexOf("AFF3") === -1);
+        var tgtVal = orangeIsTarget ? rTot : gTot;
+        var refVal = orangeIsTarget ? gTot : rTot;
+        flatCells.push([tgtVal, refVal]);
+      }
+    }
+
+    if (flatCells.length > 0) {
+      quickFillGrid(prefix, null, null);
+      for (var k = 0; k < Math.min(flatCells.length, 50); k++) {
+        var tEl = document.getElementById(prefix + "_t" + (k + 1));
+        var rEl = document.getElementById(prefix + "_r" + (k + 1));
+        if (tEl) tEl.value = flatCells[k][0];
+        if (rEl) rEl.value = flatCells[k][1];
+      }
+      if (prefix === "amp") {
+        if (bridge.blockAmpPct !== undefined) {
+          document.getElementById("blockAmpPct").value = Number(bridge.blockAmpPct).toFixed(1);
+        } else {
+          var bCnt = 0, totN = 0;
+          for (var r3 = 0; r3 < allRois.length; r3++) {
+            var nl = Array.isArray(allRois[r3].nuclei) ? allRois[r3].nuclei : [];
+            for (var c3 = 0; c3 < nl.length; c3++) {
+              totN++;
+              if (nl[c3].blockAmp) bCnt++;
+            }
+          }
+          if (totN > 0) {
+            document.getElementById("blockAmpPct").value = ((bCnt / totN) * 100).toFixed(1);
+          }
+        }
+      }
+      calcGridLive(prefix);
+    } else if (test.type === "AMPLIFICATION") {
+      if (bridge.ampRatio !== undefined) document.getElementById("ampRatio").value = Number(bridge.ampRatio).toFixed(2);
+      if (bridge.pct6Signals !== undefined) document.getElementById("pct6Signals").value = Number(bridge.pct6Signals).toFixed(1);
+      if (bridge.blockAmpPct !== undefined) document.getElementById("blockAmpPct").value = Number(bridge.blockAmpPct).toFixed(1);
+      autoCalcAmp();
+    } else {
+      if (bridge.delPct !== undefined) document.getElementById("hetDelPct").value = Number(bridge.delPct).toFixed(1);
+      autoCalcDel();
+    }
+  } else {
+    // BREAK_APART or FUSION
+    var unpaired = (bridge.unpairedCount !== undefined) ? bridge.unpairedCount : (sum.unpairedOrRearrangedCount || 0);
+    var total = (bridge.totalCount !== undefined) ? bridge.totalCount : (sum.totalNucleiScored || 50);
+    document.getElementById("unpairedCount").value = unpaired;
+    document.getElementById("totalCount").value = total || 50;
+    autoCalcStd();
+  }
+
+  // Handle MDM2 kit polarity from JSON if present
+  if (testKey === "MDM2" && (bridge.probeKit || info.probeKit)) {
+    var kitVal = String(bridge.probeKit || info.probeKit).toLowerCase();
+    var kitSel = document.getElementById("mdm2KitSelect");
+    if (kitSel) {
+      kitSel.value = (kitVal === "vysis") ? "vysis" : "zytolight";
+      onMdm2KitChange();
+    }
+  }
+
+  // Clear default placeholder values on fields NOT provided by the JSON file and highlight them
+  var missingLabels = [];
+
+  if (!acc) {
+    frm.accessionNo.value = "";
+    setFieldNeedsManualInput("accessionNo", "Please fill Specimen / Block No.");
+    missingLabels.push("Specimen / Block No.");
+  } else {
+    clearFieldManualHighlight("accessionNo");
+  }
+
+  var siteFromJson = (info.specimenSite || bridge.specimenSite || "").trim();
+  if (siteFromJson) {
+    frm.specimenSite.value = siteFromJson;
+    clearFieldManualHighlight("specimenSite");
+  } else {
+    frm.specimenSite.value = "";
+    setFieldNeedsManualInput("specimenSite", "Please fill Anatomical Site & Procedure");
+    missingLabels.push("Anatomical Site & Procedure");
+  }
+
+  var cellFromJson = (info.cellularity || bridge.cellularity || "").trim();
+  if (cellFromJson) {
+    frm.cellularity.value = cellFromJson;
+    clearFieldManualHighlight("cellularity");
+  } else {
+    frm.cellularity.value = "";
+    setFieldNeedsManualInput("cellularity", "Please fill Neoplastic Cellularity (%)");
+    missingLabels.push("Neoplastic Cellularity (%)");
+  }
+
+  // Highlight Control Status so user verifies slide hybridization QC (not in ROI JSON)
+  setFieldNeedsManualInput("controlStatus", "Verify Control Status (not in ROI JSON)");
+  missingLabels.push("Control Status");
+
+  updateDescription(frm);
+
+  var statusEl = document.getElementById("roiImportStatus");
+  if (statusEl) {
+    var mbLabel = info.mbId ? (" [" + info.mbId + "]") : "";
+    var remindHtml = missingLabels.length
+      ? " — <span style='color:#b45309;font-weight:bold;'>Please complete highlighted fields (" + missingLabels.join(", ") + ")</span>"
+      : "";
+    statusEl.innerHTML = "<span style='color:#15803d;font-weight:bold;'>Imported" + mbLabel + " (" + (sum.totalNucleiScored || bridge.totalCount || 0) + " nuclei)</span>" + remindHtml;
+  }
+}
+
+function setFieldNeedsManualInput(fieldId, badgeText) {
+  var el = document.getElementById(fieldId);
+  if (!el) return;
+  el.classList.add("manual-required");
+  var tr = el.closest("tr");
+  if (tr) tr.classList.add("row-manual-highlight");
+
+  var badgeId = fieldId + "_manual_badge";
+  var badge = document.getElementById(badgeId);
+  if (!badge) {
+    badge = document.createElement("span");
+    badge.id = badgeId;
+    badge.className = "manual-badge";
+    el.parentNode.appendChild(badge);
+  }
+  badge.textContent = badgeText || "Please fill in";
+}
+
+function clearFieldManualHighlight(fieldId) {
+  var el = document.getElementById(fieldId);
+  if (!el) return;
+  el.classList.remove("manual-required");
+  var tr = el.closest("tr");
+  if (tr) tr.classList.remove("row-manual-highlight");
+  var badge = document.getElementById(fieldId + "_manual_badge");
+  if (badge) badge.remove();
+}
+
+function clearAllManualHighlights() {
+  ["accessionNo", "specimenSite", "cellularity", "controlStatus"].forEach(function(id) {
+    clearFieldManualHighlight(id);
+  });
+  var statusEl = document.getElementById("roiImportStatus");
+  if (statusEl) statusEl.innerHTML = "";
+}
+
+function importLatestFromRoiScorer() {
+  var raw = localStorage.getItem("FISH_ROI_SCORE_LATEST");
+  if (!raw) {
+    alert("No saved ROI Scorer payload found in browser storage (FISH_ROI_SCORE_LATEST). Open FISH_ROI_Scorer.html and click 'Export JSON / Report', or load a .json file using the button beside this one.");
+    return;
+  }
+  try {
+    var data = JSON.parse(raw);
+    applyRoiScorerData(data);
+  } catch (err) {
+    alert("Error parsing stored ROI Scorer JSON: " + err.message);
+  }
+}
+
+function handleRoiJsonFileUpload(input) {
+  if (!input.files || !input.files.length) return;
+  var file = input.files[0];
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var data = JSON.parse(e.target.result);
+      applyRoiScorerData(data);
+    } catch (err) {
+      alert("Invalid JSON file: " + err.message);
+    }
+    input.value = "";
+  };
+  reader.readAsText(file);
 }
 
 function initGrids() {
@@ -915,6 +1374,16 @@ References databases:<br>
   <legend><label class="description">Specimen & Test Selection:</label></legend>
   <table border="1" width="100%">
     <col width="40%">
+    <tr style="background-color:#eef4fb;">
+      <td><label class="description">- Import from FISH ROI Scorer:</label></td>
+      <td>
+        <button type="button" onclick="importLatestFromRoiScorer()" style="font-weight:bold;padding:3px 8px;cursor:pointer;">Load Latest Browser Count</button>
+        <button type="button" onclick="document.getElementById('roiJsonFileInput').click()" style="padding:3px 8px;cursor:pointer;margin-left:4px;">Load .JSON File...</button>
+        <input type="file" id="roiJsonFileInput" accept=".json,application/json" style="display:none;" onchange="handleRoiJsonFileUpload(this)">
+        <span id="roiImportStatus" style="margin-left:8px;font-size:12px;color:#111827;"></span>
+      </td>
+    </tr>
+
     <tr>
       <td><label class="description">- Select FISH Test Protocol:</label></td>
       <td>
@@ -987,20 +1456,20 @@ References databases:<br>
     </tr>
     <tr>
       <td><label class="description">- Specimen / Block No.:</label></td>
-      <td><input type="text" id="accessionNo" class="element text medium" value="23BX-007074-E3"></td>
+      <td><input type="text" id="accessionNo" class="element text medium" value="23BX-007074-E3" placeholder="e.g. 26BX-012345-A1" oninput="if(this.value.trim()) clearFieldManualHighlight('accessionNo')"></td>
     </tr>
     <tr>
       <td><label class="description">- Anatomical Site & Procedure:</label></td>
-      <td><input type="text" id="specimenSite" class="element text large" value="BRAIN, right frontal tumour, excision"></td>
+      <td><input type="text" id="specimenSite" class="element text large" value="BRAIN, right frontal tumour, excision" placeholder="e.g. LUNG, right upper lobe, biopsy" oninput="if(this.value.trim()) clearFieldManualHighlight('specimenSite')"></td>
     </tr>
     <tr>
       <td><label class="description">- Neoplastic Cellularity (%):</label></td>
-      <td><input type="text" id="cellularity" class="element text small" value="80%"></td>
+      <td><input type="text" id="cellularity" class="element text small" value="80%" placeholder="e.g. 60%" oninput="if(this.value.trim()) clearFieldManualHighlight('cellularity')"></td>
     </tr>
     <tr>
       <td><label class="description">- Control Status:</label></td>
       <td>
-        <select id="controlStatus" class="element select medium">
+        <select id="controlStatus" class="element select medium" onchange="clearFieldManualHighlight('controlStatus')">
           <option value="PASSED" selected>PASSED</option>
           <option value="FAILED">FAILED</option>
         </select>
@@ -1039,7 +1508,7 @@ References databases:<br>
     <tr id="delScoringRow" class="hidden">
       <td colspan="2">
         <label class="description">Gene Deletion Live Calculator & Scoring (CDKN2A / PTEN):</label><br>
-        <button type="button" id="del_toggle_btn" onclick="toggleGrid('del')" style="font-size: 11px; padding: 2px 6px; margin-top: 4px; margin-bottom: 6px;">+ Open 50-Nuclei Live Grid</button>
+        <button type="button" id="del_toggle_btn" onclick="toggleGrid('del')" style="font-size: 12px; padding: 2px 6px; margin-top: 4px; margin-bottom: 6px;">+ Open 50-Nuclei Live Grid</button>
 
         <div id="del_grid_container" class="grid-container" style="display:none;">
           <strong>50-Nucleus Signal Live Counter (Target vs Reference)</strong>
@@ -1068,7 +1537,15 @@ References databases:<br>
     <tr id="ampScoringRow" class="hidden">
       <td colspan="2">
         <label class="description">Gene Amplification Live Calculator & Scoring (MDM2 / EGFR / MET / etc.):</label><br>
-        <button type="button" id="amp_toggle_btn" onclick="toggleGrid('amp')" style="font-size: 11px; padding: 2px 6px; margin-top: 4px; margin-bottom: 6px;">+ Open 50-Nuclei Live Grid</button>
+        <div id="mdm2KitSelectorRow" class="hidden" style="background:#eef4fb;border:1px solid #b8cce4;padding:6px;margin-bottom:6px;">
+          <b>MDM2 Probe Kit:</b>
+          <select id="mdm2KitSelect" onchange="onMdm2KitChange()" style="margin-left:6px;">
+            <option value="zytolight" selected>ZytoLight SPEC MDM2/CEN 12 (Green = MDM2, Orange/Red = CEN 12)</option>
+            <option value="vysis">Vysis LSI MDM2/CEP 12 (Orange/Red = MDM2, Green = CEP 12)</option>
+          </select>
+        </div>
+
+        <button type="button" id="amp_toggle_btn" onclick="toggleGrid('amp')" style="font-size: 12px; padding: 2px 6px; margin-top: 4px; margin-bottom: 6px;">+ Open 50-Nuclei Live Grid</button>
 
         <div id="amp_grid_container" class="grid-container" style="display:none;">
           <strong>50-Nucleus Signal Live Counter (Target vs Control / CEN)</strong>
@@ -1084,11 +1561,12 @@ References databases:<br>
         <br>
         - Target / Control Ratio: <input type="text" id="ampRatio" class="element text small" value="1.00" size="6" oninput="autoCalcAmp()"><br>
         - % Nuclei with ≥ 6 Target Signals: <input type="text" id="pct6Signals" class="element text small" value="0.0" size="6" oninput="autoCalcAmp()">%<br>
+        - % Nuclei with Signal Aggregation / Block Amplification: <input type="text" id="blockAmpPct" class="element text small" value="0.0" size="6" oninput="autoCalcAmp()">%<br>
         - Mean CEN Copy Number / Cell: <input type="text" id="meanCen7" class="element text small" value="2.00" size="6"><br><br>
         <label class="description">Automated Evaluated Verdict:</label>
-        <input class="element radio" type="radio" name="verdictAmp" value="POSITIVE" id="vAmpPos"><label for="vAmpPos">Amplified (Ratio ≥2.0 or ≥10% cells ≥6 signals)</label>
-        <input class="element radio" type="radio" name="verdictAmp" value="EQUIVOCAL" id="vAmpEquiv"><label for="vAmpEquiv">Equivocal (Ratio 1.8 - 1.99)</label>
-        <input class="element radio" type="radio" name="verdictAmp" value="NEGATIVE" id="vAmpNeg"><label for="vAmpNeg">Negative (<1.8)</label>
+        <input class="element radio" type="radio" name="verdictAmp" value="POSITIVE" id="vAmpPos"><label id="lblAmpPos" for="vAmpPos">Amplified (Ratio ≥2.0 or ≥10% cells ≥6 signals / block amp)</label>
+        <input class="element radio" type="radio" name="verdictAmp" value="EQUIVOCAL" id="vAmpEquiv"><label id="lblAmpEquiv" for="vAmpEquiv">Equivocal (Ratio 1.8 - 1.99)</label>
+        <input class="element radio" type="radio" name="verdictAmp" value="NEGATIVE" id="vAmpNeg"><label id="lblAmpNeg" for="vAmpNeg">Negative (<1.8)</label>
       </td>
     </tr>
 
@@ -1096,7 +1574,7 @@ References databases:<br>
     <tr id="p19ScoringRow" class="hidden">
       <td colspan="2">
         <label class="description">Glioma 1p/19q Co-deletion Enumeration (1p19q.xlsx Calculator):</label><br>
-        <button type="button" id="p19_calc_toggle_btn" onclick="toggle1p19qCalculator()" style="font-size: 11px; padding: 2px 6px; margin-top: 4px; margin-bottom: 6px;">+ Open 1p/19q Calculator</button>
+        <button type="button" id="p19_calc_toggle_btn" onclick="toggle1p19qCalculator()" style="font-size: 12px; padding: 2px 6px; margin-top: 4px; margin-bottom: 6px;">+ Open 1p/19q Calculator</button>
 
         <div id="p19_excel_calc_box" class="grid-container" style="display:none;">
           <strong>Per-Cell Signal Counter (1pq & 19pq Tabs)</strong><br>
@@ -1141,7 +1619,7 @@ References databases:<br>
 <textarea id="holdtext" name="holdtext" class="result-box"></textarea>
 <br><br>
 <button type="button" onclick="CopyToClipboard()">Copy Text to Clipboard</button>
-<input type="reset" value="Reset Form" name="reset" style="float: right;" onclick="setTimeout(function(){ initGrids(); onTestChange(); }, 50);">
+<input type="reset" value="Reset Form" name="reset" style="float: right;" onclick="setTimeout(function(){ clearAllManualHighlights(); initGrids(); onTestChange(); }, 50);">
 </form>
 
 <br><br>

@@ -1,0 +1,2797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FISH ROI Quantitative Scorer</title>
+<style>
+  :root {
+    --page-bg: #e8f5e9;
+    --card-bg: #f4f6fc;
+    --panel-bg: #ffffff;
+    --sub-bg: #eef4fb;
+    --border: #b8c4dc;
+    --border-strong: #8fa3c8;
+    --text: #111827;
+    --muted: #4b5563;
+    --accent: #0033cc;
+    --accent-soft: #dce6fb;
+    --green: #16a34a;
+    --red: #dc2626;
+    --yellow: #ca8a04;
+    --cyan: #0891b2;
+    --purple: #7e22ce;
+    --slate: #475569;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Lucida Grande", Tahoma, Verdana, Arial, sans-serif;
+    background: var(--page-bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-size: 12px;
+  }
+
+  /* Top Header matching QMH Pathology Template Style */
+  header {
+    background: var(--panel-bg);
+    border-bottom: 2px solid var(--border-strong);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 4px;
+  }
+  .badge {
+    background: var(--card-bg);
+    border: 1px solid var(--border-strong);
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    color: #1e3a8a;
+    font-weight: bold;
+  }
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  button, select, input[type="text"], input[type="number"] {
+    background: #ffffff;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    padding: 4px 9px;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  button.primary {
+    background: #0044cc;
+    color: #ffffff;
+    font-weight: bold;
+    border-color: #003399;
+  }
+  button.primary:hover:not(:disabled) {
+    background: #0055ee;
+  }
+  button.finish-btn {
+    background: #15803d;
+    border-color: #166534;
+    color: #ffffff;
+    font-weight: bold;
+    padding: 5px 14px;
+    font-size: 12px;
+  }
+  button.finish-btn:hover:not(:disabled) {
+    background: #16a34a;
+  }
+  button.active-tool {
+    background: #fef08a;
+    color: #111827;
+    font-weight: bold;
+    border-color: #ca8a04;
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* 3-Column Layout */
+  .workspace {
+    display: grid;
+    grid-template-columns: 255px 1fr 375px;
+    flex: 1;
+    min-height: 0;
+    gap: 8px;
+    padding: 8px;
+  }
+
+  /* Left Sidebar: ROI Filmstrip */
+  .sidebar-left {
+    background: var(--card-bg);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .panel-header {
+    padding: 7px 10px;
+    font-weight: bold;
+    font-size: 11px;
+    color: #111827;
+    background: #dfe7f6;
+    border-bottom: 1px solid var(--border-strong);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .roi-list {
+    overflow-y: auto;
+    padding: 6px;
+    flex: 1;
+  }
+  .pass-group-title {
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--accent);
+    margin: 6px 0 4px 2px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .roi-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 7px;
+    margin-bottom: 4px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    gap: 6px;
+  }
+  .roi-item:hover {
+    border-color: var(--accent);
+    background: #f0f5ff;
+  }
+  .roi-item.active {
+    border: 2px solid var(--accent);
+    background: #dce6fb;
+  }
+  .roi-title {
+    font-weight: bold;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .roi-sub {
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .roi-count-pill {
+    background: #e5e7eb;
+    color: #374151;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  .roi-count-pill.has-counts {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+
+  /* Center Canvas Stage */
+  .stage {
+    position: relative;
+    background: #0b1120;
+    border: 1px solid var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .stage-subbar {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border-strong);
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    z-index: 5;
+  }
+  .sheet-bar {
+    background: #dce6fb;
+    border-bottom: 1px solid var(--border-strong);
+    padding: 5px 10px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: #1e3a8a;
+  }
+  .sheet-bar.visible { display: flex; }
+  .canvas-wrapper {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    cursor: crosshair;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .empty-dropzone {
+    position: absolute;
+    inset: 24px;
+    border: 2px dashed #64748b;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    color: #1f2937;
+    background: rgba(244, 246, 252, 0.96);
+  }
+  .empty-dropzone.dragover {
+    border-color: var(--accent);
+    background: #dce6fb;
+  }
+  .hud-bottom {
+    background: var(--card-bg);
+    border-top: 1px solid var(--border-strong);
+    padding: 4px 10px;
+    font-size: 11px;
+    color: #1f2937;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* Right Sidebar: Fieldset Cards matching Pathology Templates */
+  .sidebar-right {
+    background: var(--card-bg);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    min-height: 0;
+    padding: 6px;
+    gap: 7px;
+  }
+  fieldset.qmh-fieldset {
+    border: 1px solid var(--border-strong);
+    background: #f8faff;
+    padding: 7px 9px;
+    margin: 0;
+  }
+  fieldset.qmh-fieldset legend {
+    font-weight: bold;
+    font-size: 11px;
+    color: #111827;
+    padding: 0 4px;
+  }
+
+  .class-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  .class-btn {
+    text-align: left;
+    padding: 5px 7px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: normal;
+  }
+  .class-btn.selected {
+    border-width: 2px;
+    font-weight: bold;
+    background: #eef4fb;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .signal-stepper {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-top: 7px;
+  }
+  .stepper-box {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 4px;
+    text-align: center;
+  }
+  .stepper-box label {
+    display: block;
+    font-size: 10px;
+    font-weight: bold;
+    margin-bottom: 3px;
+  }
+  .stepper-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .stepper-controls button {
+    padding: 1px 7px;
+    font-weight: bold;
+  }
+
+  .helper-box {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .kpi-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 5px 8px;
+  }
+  .kpi-label {
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .kpi-val {
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 2px;
+    color: #111827;
+  }
+  .kpi-sub {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .status-banner {
+    padding: 6px 8px;
+    font-weight: bold;
+    font-size: 11px;
+    text-align: center;
+    margin-bottom: 6px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+  }
+  .status-pos { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+  .status-neg { background: #dcfce7; border-color: #16a34a; color: #166534; }
+  .status-eqv { background: #fef9c3; border-color: #ca8a04; color: #854d0e; }
+
+  table.mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    background: #ffffff;
+  }
+  .hide-p19 .col-p19-only { display: none; }
+  table.mini-table th, table.mini-table td {
+    padding: 4px 5px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  table.mini-table th {
+    background: #eef4fb;
+    color: #1f2937;
+    font-weight: bold;
+  }
+  .nucleus-log {
+    max-height: 155px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    background: #ffffff;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--card-bg);
+    border: 2px solid var(--border-strong);
+    width: 840px;
+    max-width: 100%;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+  }
+  .modal-header {
+    padding: 10px 14px;
+    background: #dfe7f6;
+    border-bottom: 1px solid var(--border-strong);
+    font-weight: bold;
+    font-size: 13px;
+    color: var(--accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-body {
+    padding: 12px 14px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .modal-footer {
+    padding: 9px 14px;
+    background: #eef4fb;
+    border-top: 1px solid var(--border-strong);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .form-field label {
+    display: block;
+    font-size: 11px;
+    color: #111827;
+    margin-bottom: 3px;
+    font-weight: bold;
+  }
+  .form-field input, .form-field select {
+    width: 100%;
+    cursor: text;
+  }
+  .form-field select { cursor: pointer; }
+  textarea.json-preview {
+    width: 100%;
+    height: 195px;
+    background: #1e1e1e;
+    color: #d4d4d4;
+    border: 1px solid #7c7c7c;
+    padding: 8px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11px;
+  }
+  .finish-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .finish-card {
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .finish-card h4 {
+    margin: 0;
+    color: var(--accent);
+    font-size: 12px;
+  }
+  .finish-card p {
+    margin: 0;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-title">FISH ROI Quantitative Scorer</span>
+    <span class="badge" id="hdrCaseBadge">No Active Case</span>
+    <span class="badge" id="hdrProbeBadge">Probe: —</span>
+  </div>
+  <div class="toolbar-group">
+    <button class="primary" id="btnNewCaseFolder" title="Select an MB case folder (including repeat or 1p/19q subfolders)">New Case (Folder)</button>
+    <button id="btnNewCaseFiles" title="Select JPG/PNG ROI files or reload a saved .json audit bundle">Select Files / JSON</button>
+    <button id="btnCaseSettings" disabled>Confirm / Edit Case</button>
+    <button class="finish-btn" id="btnFinish" disabled title="Save to browser storage for Biomarker-FISH-Reporting.html and generate audit files">Finish</button>
+  </div>
+  <input type="file" id="inputFolder" webkitdirectory directory multiple hidden />
+  <input type="file" id="inputFiles" accept="image/png,image/jpeg,image/jpg,.json,application/json" multiple hidden />
+</header>
+
+<div class="workspace">
+  <!-- LEFT: ROI LIST -->
+  <aside class="sidebar-left">
+    <div class="panel-header">
+      <span>ROI Sequence</span>
+      <span id="roiProgressLabel">0 / 0</span>
+    </div>
+    <div class="roi-list" id="roiListContainer">
+      <div style="padding:10px;color:var(--muted);font-size:11px;line-height:1.45;">
+        Load an MB case folder (e.g., <code>26MB2951_26BX030512 WWTR1 FISH</code> or <code>26MB3227_26BX033960-5 MDM2 FISH</code>) or drop ROI images to begin.
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTER: IMAGE VIEWPORT -->
+  <main class="stage">
+    <div class="stage-subbar">
+      <div class="toolbar-group">
+        <button id="btnPrevRoi" disabled>&larr; Prev</button>
+        <button id="btnNextRoi" disabled>Next &rarr;</button>
+        <span id="activeRoiLabel" style="font-weight:bold;margin:0 4px;color:#111827;">—</span>
+      </div>
+      <div class="toolbar-group">
+        <button id="btnToolScore" class="active-tool" title="Click for quick circle or drag to stretch ellipse over nucleus (Shortcut: S)">Mark / Stretch (S)</button>
+        <button id="btnToolRuler" title="Measure signal diameter &amp; split distance (Shortcut: D)">Measure Split &Oslash; (D)</button>
+        <button id="btnUndo" disabled title="Remove last nucleus on this ROI (Ctrl+Z)">Undo</button>
+        <button id="btnToggleOverlay" title="Toggle ellipses &amp; signal rings on/off (Shortcut: H)">Hide Markers (H)</button>
+        <button id="btnResetZoom">Fit View</button>
+      </div>
+      <div class="toolbar-group">
+        <label style="font-size:11px;color:#111827;">Brightness</label>
+        <input type="range" id="rangeBrightness" min="60" max="220" value="100" style="width:65px;" />
+        <label style="font-size:11px;color:#111827;">Contrast</label>
+        <input type="range" id="rangeContrast" min="60" max="220" value="100" style="width:65px;" />
+      </div>
+    </div>
+
+    <!-- 1p/19q Dual Probe Set Bar -->
+    <div class="sheet-bar" id="p19SheetBar">
+      <div>
+        <strong>1p/19q Dual-Set Mode:</strong>
+        <span id="p19SheetDesc">1pq: 1p36 (Orange / R-O, target) / 1q25 (Green / G, ref)</span>
+      </div>
+      <div class="toolbar-group">
+        <button type="button" id="btnSet1pq" class="active-tool" onclick="setActiveP19Set('p1')">1pq (1p36 O / 1q25 G)</button>
+        <button type="button" id="btnSet19pq" onclick="setActiveP19Set('p19')">19pq (19q13 O / 19p13 G)</button>
+      </div>
+    </div>
+
+    <!-- MDM2 Probe Kit Bar -->
+    <div class="sheet-bar" id="mdm2KitBar">
+      <div>
+        <strong>MDM2 Probe Kit:</strong>
+        <span id="mdm2KitDesc">Vysis MDM2/CEP 12 (Default) &rarr; Red/Orange = MDM2 (Target), Green = CEP 12 (Control)</span>
+      </div>
+      <div class="toolbar-group">
+        <button type="button" id="btnMdm2Vysis" class="active-tool" onclick="setMdm2Kit('vysis')">Vysis Default (R=MDM2, G=CEP12)</button>
+        <button type="button" id="btnMdm2Zyto" onclick="setMdm2Kit('zytolight')">ZytoLight Equivocal/Conf (G=MDM2, R=CEN12)</button>
+      </div>
+    </div>
+
+    <div class="canvas-wrapper" id="canvasWrapper">
+      <canvas id="fishCanvas"></canvas>
+      <div class="empty-dropzone" id="dropzone">
+        <h3 style="margin:0 0 8px 0;color:#0033cc;font-size:15px;">Start a New MB Case Sequence</h3>
+        <p style="margin:0 0 14px 0;max-width:510px;line-height:1.5;font-size:12px;">
+          Click <strong>New Case (Folder)</strong> to load an MB case folder, or drag &amp; drop ROI images here.<br><br>
+          <strong>Unified Marking Gesture:</strong> Single-click for a standard circle or click-and-drag to stretch an ellipse over overlapping, elongated, or dumbbell-shaped nuclei. Press <strong>A</strong> anytime to toggle auto-dot detection on or off.
+        </p>
+        <div style="display:flex;gap:10px;">
+          <button class="primary" onclick="document.getElementById('inputFolder').click()">Open Case Folder</button>
+          <button onclick="document.getElementById('inputFiles').click()">Select Image / JSON Files</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <span id="hudLeft">Click: Circle | Drag: Stretch ellipse | Keys 1-6: Class | A: Toggle auto-dots | H: Hide markers</span>
+      <span id="hudRight">Signal &Oslash; ref: <strong id="rulerCalLabel">Auto (from detected dots)</strong></span>
+    </div>
+  </main>
+
+  <!-- RIGHT: SCORING & QUANTITATIVE SUMMARY -->
+  <aside class="sidebar-right">
+    <fieldset class="qmh-fieldset">
+      <legend>- Nucleus Boundary &amp; Signal Detection:</legend>
+      <div class="helper-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <label><input type="checkbox" id="chkAutoAnalyzeDots" checked /> <strong>Auto-detect G/R/F dots (Key: A)</strong></label>
+          <span id="autoDotBadge" style="font-size:10px;font-weight:bold;color:#15803d;">AUTO ON</span>
+        </div>
+        <div style="margin-top:4px;display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <span style="color:var(--muted);">Quick-click radius (px):</span>
+          <input type="range" id="rangeDefaultRadius" min="10" max="42" value="18" style="width:105px;" oninput="document.getElementById('lblDefRadius').textContent=this.value" />
+          <span id="lblDefRadius" style="width:22px;text-align:right;font-weight:bold;">18</span>
+        </div>
+      </div>
+
+      <div style="font-weight:bold;font-size:11px;margin-bottom:5px;">Classification (Keys 1–6):</div>
+      <div class="class-grid" id="classGrid"></div>
+
+      <div class="signal-stepper">
+        <div class="stepper-box">
+          <label id="lblSigG" style="color:#15803d;">GREEN (G)</label>
+          <div class="stepper-controls">
+            <button onclick="adjustActiveSignal('g', -1)">-</button>
+            <strong id="valG">0</strong>
+            <button onclick="adjustActiveSignal('g', 1)">+</button>
+          </div>
+        </div>
+        <div class="stepper-box">
+          <label id="lblSigR" style="color:#dc2626;">RED / ORANGE (R/O)</label>
+          <div class="stepper-controls">
+            <button onclick="adjustActiveSignal('r', -1)">-</button>
+            <strong id="valR">2</strong>
+            <button onclick="adjustActiveSignal('r', 1)">+</button>
+          </div>
+        </div>
+        <div class="stepper-box">
+          <label id="lblSigF" style="color:#b45309;">FUSED (F)</label>
+          <div class="stepper-controls">
+            <button onclick="adjustActiveSignal('f', -1)">-</button>
+            <strong id="valF">0</strong>
+            <button onclick="adjustActiveSignal('f', 1)">+</button>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:5px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);">
+        <span id="lastTraceDetail">Last cell: —</span>
+        <span>Target: <strong id="lblTargetNuclei" style="color:#111827;">50</strong></span>
+      </div>
+    </fieldset>
+
+    <fieldset class="qmh-fieldset">
+      <legend>- Case Quantitative Summary:</legend>
+      <div class="status-banner" id="caseVerdictBanner">Awaiting scored nuclei</div>
+      <div class="kpi-grid" id="standardKpiGrid">
+        <div class="kpi-card">
+          <div class="kpi-label">Nuclei Scored</div>
+          <div class="kpi-val" id="kpiTotal">0 / 50</div>
+          <div class="kpi-sub" id="kpiRoiUsed">Across 0 ROIs</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiPrimaryLabel">Abnormal / Split %</div>
+          <div class="kpi-val" id="kpiPrimaryPct">0.0%</div>
+          <div class="kpi-sub" id="kpiInclusivePct">Incl. borderline: 0.0%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Mean Signals / Nucleus</div>
+          <div class="kpi-val" id="kpiMeanSignals">G: 0.0 | R: 0.0</div>
+          <div class="kpi-sub" id="kpiRatio">Ratio: — | Fused: 0.0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Ellipse Nuclear Size</div>
+          <div class="kpi-val" id="kpiArea">0 px&sup2;</div>
+          <div class="kpi-sub" id="kpiDapi">DAPI Blue: — | Non-func: 0</div>
+        </div>
+      </div>
+
+      <!-- Dedicated 1p/19q Dual-Sheet Summary -->
+      <div id="p19SummaryPanel" style="display:none;margin-top:6px;">
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th>Set</th>
+              <th>Scored</th>
+              <th>Arm Ratio (O/G)</th>
+              <th>% Ref:Tgt &ge;2.0</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="p19SummaryBody"></tbody>
+        </table>
+      </div>
+    </fieldset>
+
+    <fieldset class="qmh-fieldset">
+      <legend>- Pass / Technician Repeat Breakdown:</legend>
+      <table class="mini-table">
+        <thead>
+          <tr>
+            <th>Pass</th>
+            <th>Nuclei</th>
+            <th>Strict %</th>
+            <th>Incl. Bdl %</th>
+            <th>Ratio</th>
+          </tr>
+        </thead>
+        <tbody id="passBreakdownBody">
+          <tr><td colspan="5" style="color:var(--muted);">No data yet</td></tr>
+        </tbody>
+      </table>
+    </fieldset>
+
+    <fieldset class="qmh-fieldset" style="flex:1;">
+      <legend>- Nuclei on Current ROI (<span id="currentRoiCountBadge">0 cells</span>):</legend>
+      <div class="nucleus-log">
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Condition</th>
+              <th>G / R / F</th>
+              <th>Area</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="nucleusLogBody">
+            <tr><td colspan="5" style="color:var(--muted);">Click or stretch over a nucleus</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </fieldset>
+  </aside>
+</div>
+
+<!-- CASE CONFIRMATION MODAL -->
+<div class="modal-backdrop" id="caseModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>Confirm MB Case Sequence &amp; Parsed Parameters</span>
+      <button onclick="closeModal('caseModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field">
+          <label>MB Report ID</label>
+          <input type="text" id="cfgMbId" placeholder="e.g. 26MB3227" />
+        </div>
+        <div class="form-field">
+          <label>Specimen ID (Primary Block)</label>
+          <input type="text" id="cfgSpecId" placeholder="e.g. 26BX033960-5" />
+        </div>
+        <div class="form-field">
+          <label>Probe Key (matches fishDatabase)</label>
+          <input type="text" id="cfgProbe" placeholder="e.g. MDM2, WWTR1, 1p19q" oninput="onProbeInputInModal()" />
+        </div>
+        <div class="form-field">
+          <label>Assay Type</label>
+          <select id="cfgAssayType" onchange="onAssayTypeChangeInModal()">
+            <option value="break-apart">Break-apart (Rearrangement)</option>
+            <option value="fusion">Dual-Fusion (Translocation)</option>
+            <option value="amplification">Amplification (Copy Gain)</option>
+            <option value="deletion">Deletion (Copy Loss)</option>
+            <option value="1p19q">1p/19q Co-Deletion (1pq + 19pq Dual Sheet)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Probe Vendor / Color Polarity</label>
+          <select id="cfgProbeKit">
+            <option value="standard">Standard / Default</option>
+            <option value="vysis">Vysis MDM2 (Default: Red=MDM2, Green=CEP12)</option>
+            <option value="zytolight">ZytoLight MDM2 (Equivocal/Conf: Green=MDM2, Red=CEN12)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Target Nuclei Count</label>
+          <select id="cfgTargetNuclei">
+            <option value="50" selected>50 nuclei</option>
+            <option value="100">100 nuclei</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Positive Cutoff (% or Ratio)</label>
+          <input type="number" step="0.05" id="cfgCutoff" value="15" />
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong style="font-size:12px;">Detected ROI Images (<span id="cfgImageCount">0</span>)</strong>
+        <div style="display:flex;gap:6px;">
+          <button type="button" onclick="toggleAllModalRois(true)">Select All</button>
+          <button type="button" onclick="toggleAllModalRois(false)">Deselect All</button>
+        </div>
+      </div>
+      <div style="max-height:240px;overflow-y:auto;border:1px solid var(--border-strong);">
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th>Use</th>
+              <th>ROI</th>
+              <th>Pass / Repeat</th>
+              <th class="col-p19-only">1p/19q Set</th>
+              <th>Filename</th>
+              <th>Subfolder</th>
+            </tr>
+          </thead>
+          <tbody id="cfgRoiTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button onclick="closeModal('caseModal')">Cancel</button>
+      <button class="primary" onclick="applyCaseConfig()">Confirm &amp; Start Reading</button>
+    </div>
+  </div>
+</div>
+
+<!-- FINISH & AUDIT ARCHIVE MODAL -->
+<div class="modal-backdrop" id="finishModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>Finish Case &mdash; LIS Reporting Bridge &amp; Single-File Audit Archive</span>
+      <button onclick="closeModal('finishModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:#dcfce7;border:1px solid #16a34a;color:#166534;padding:8px 10px;margin-bottom:10px;font-size:11px;line-height:1.45;">
+        <strong>Saved to Temporary Browser Storage:</strong> Stored under <code id="lsKeyLabel">FISH_ROI_SCORE_LATEST</code>. Switch to <code>Biomarker-FISH-Reporting.html</code> and click <strong>Load Latest Browser Count</strong> to populate the LIS report immediately.
+      </div>
+
+      <div class="finish-cards">
+        <div class="finish-card">
+          <div>
+            <h4>1. Viewable HTML Audit Report (Recommended)</h4>
+            <p>Single self-contained <code>.html</code> file containing the case summary, pass breakdown, per-nucleus table, and <strong>embedded annotated pictures of scored ROIs only</strong> (no loose PNG clutter).</p>
+          </div>
+          <button class="primary" onclick="downloadHtmlAuditReport()">Download .HTML Audit Report</button>
+        </div>
+        <div class="finish-card">
+          <div>
+            <h4>2. Complete JSON Audit Bundle</h4>
+            <p>Single <code>.json</code> file containing all technical data, ellipse coordinates, reporting bridge fields, and embedded annotated pictures of scored ROIs for archival or reload.</p>
+          </div>
+          <button onclick="downloadJsonAuditBundle()">Download .JSON Audit Bundle</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:8px;">
+        <label style="font-weight:bold;font-size:11px;display:block;margin-bottom:3px;">Case / Pattern Documentation Note (included in audit files):</label>
+        <input type="text" id="finishAuditNote" style="width:100%;" placeholder="Optional note (e.g., isolated 5' signals excluded as nonfunctional per IASLC criteria; focal tumor area selected)..." oninput="refreshFinishJsonPreview()" />
+      </div>
+
+      <textarea class="json-preview" id="exportJsonText" readonly></textarea>
+    </div>
+    <div class="modal-footer">
+      <button onclick="copyExportJson()">Copy JSON</button>
+      <button class="primary" onclick="closeModal('finishModal')">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PROBE_PRESETS = {
+  "1p19q":        { type: "1p19q",         target: 100, cutoff: 0.90, targetColor: "orange" },
+  "AKT1":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "ALK":          { type: "break-apart", target: 50,  cutoff: 15 },
+  "BCL2":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "BCL6":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "BCOR":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "BRAF_AMP":     { type: "amplification", target: 50, cutoff: 2.0, targetColor: "green" },
+  "BRAF_BA":      { type: "break-apart", target: 50,  cutoff: 15 },
+  "CCND1":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "CDK6":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "CDKN2A":       { type: "deletion",    target: 50,  cutoff: 30,  targetColor: "green" },
+  "CIC":          { type: "break-apart", target: 50,  cutoff: 15 },
+  "COL1A1_PDGFB": { type: "fusion",        target: 50,  cutoff: 10 },
+  "CSF1":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "DDIT3":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "EBF1":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "EGFR":         { type: "amplification", target: 50, cutoff: 2.0, targetColor: "green" },
+  "ERBB2":        { type: "amplification", target: 50, cutoff: 2.0, targetColor: "orange" },
+  "ERBB3":        { type: "amplification", target: 50, cutoff: 2.0, targetColor: "orange" },
+  "ERBB4":        { type: "amplification", target: 50, cutoff: 2.0, targetColor: "orange" },
+  "EWSR1":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "FGFR1":        { type: "amplification", target: 50, cutoff: 2.0, targetColor: "green" },
+  "FN1":          { type: "break-apart", target: 50,  cutoff: 15 },
+  "FOXO1":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "FUS":          { type: "break-apart", target: 50,  cutoff: 15 },
+  "IDH1":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "JAZF1":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "KRAS":         { type: "amplification", target: 50, cutoff: 2.0, targetColor: "orange" },
+  "MAML2":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "MAP4":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "MDM2":         { type: "amplification", target: 50, cutoff: 2.0, targetColor: "orange" },
+  "MEIS1":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "MET":          { type: "amplification", target: 50, cutoff: 2.0, targetColor: "green" },
+  "MYB":          { type: "break-apart", target: 50,  cutoff: 15 },
+  "MYBL1":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "MYC_BA":       { type: "break-apart", target: 50,  cutoff: 15 },
+  "MYC_IGH":      { type: "fusion",        target: 50,  cutoff: 10 },
+  "MYCN":         { type: "amplification", target: 50, cutoff: 2.0, targetColor: "orange" },
+  "NAB2_STAT6":   { type: "fusion",        target: 50,  cutoff: 10 },
+  "NCOA2":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "NFIB":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "NR4A3":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "NTRK1":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "NTRK2":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "NTRK3":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "NUTM1":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "OGA":          { type: "break-apart", target: 50,  cutoff: 15 },
+  "PHF1":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "PLAG1":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "PRKCA":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "PTEN":         { type: "deletion",    target: 50,  cutoff: 30,  targetColor: "green" },
+  "RAD51B":       { type: "break-apart", target: 50,  cutoff: 15 },
+  "RAF1":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "RET":          { type: "break-apart", target: 50,  cutoff: 15 },
+  "ROS1":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "SLC44A1":      { type: "break-apart", target: 50,  cutoff: 15 },
+  "SS18":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "TFE3":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "TFEB":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "TGFBR3":       { type: "break-apart", target: 50,  cutoff: 15 },
+  "USP6":         { type: "break-apart", target: 50,  cutoff: 15 },
+  "WWTR1":        { type: "break-apart", target: 50,  cutoff: 15 },
+  "YWHAE":        { type: "break-apart", target: 50,  cutoff: 15 }
+};
+
+// 5' orientation map for ALK/ROS1/common break-apart probes (to distinguish functional 3' vs nonfunctional isolated 5')
+const PROBE_5PRIME_COLOR = {
+  "ALK": "green",   // Vysis LSI ALK: 5' = Green, 3' kinase = Orange/Red
+  "ROS1": "red"     // Vysis / ZytoLight ROS1: 5' = Red/Orange, 3' kinase = Green
+};
+
+const CLASS_DEFS = [
+  { id: 'normal', label: '1. Normal / Intact', color: '#16a34a', key: '1', defaultSignals: { g: 2, r: 2, f: 0 } },
+  { id: 'split', label: '2. Split / Fusion+', color: '#dc2626', key: '2', defaultSignals: { g: 1, r: 1, f: 1 } },
+  { id: 'borderline', label: '3. Borderline (~2-2.5d)', color: '#ca8a04', key: '3', defaultSignals: { g: 1, r: 1, f: 1 } },
+  { id: 'amplified', label: '4. Amplification / Gain', color: '#7e22ce', key: '4', defaultSignals: { g: 2, r: 8, f: 0 } },
+  { id: 'deleted', label: '5. Deletion / Loss', color: '#0891b2', key: '5', defaultSignals: { g: 2, r: 1, f: 0 } },
+  { id: 'nonfunctional', label: '6. Non-func / Iso-5\' (Excl)', color: '#475569', key: '6', defaultSignals: { g: 1, r: 0, f: 1 } }
+];
+
+const state = {
+  caseInfo: {
+    mbId: '',
+    specId: '',
+    outsideSpecId: '',
+    probe: '',
+    probeKit: 'standard',
+    assayType: 'break-apart',
+    targetNuclei: 50,
+    cutoff: 15
+  },
+  activeP19Set: 'p1',
+  rois: [],
+  activeRoiIndex: -1,
+  selectedNucleusIndex: -1,
+  activeClass: 'normal',
+  activeSignals: { g: 2, r: 2, f: 0 },
+  toolMode: 'score',
+  showOverlay: true,
+  view: { scale: 1, offsetX: 0, offsetY: 0, isPanning: false, panStartX: 0, panStartY: 0 },
+  dragEllipse: { active: false, startX: 0, startY: 0, currX: 0, currY: 0 },
+  ruler: { refDiameterPx: null, tempPoints: [], lastMeasurement: null },
+  pendingFiles: []
+};
+
+const canvas = document.getElementById('fishCanvas');
+const ctx = canvas.getContext('2d');
+const offscreenCanvas = document.createElement('canvas');
+const offscreenCtx = offscreenCanvas.getContext('2d', { willReadFrequently: true });
+
+function init() {
+  renderClassButtons();
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  document.getElementById('btnNewCaseFolder').addEventListener('click', function() {
+    document.getElementById('inputFolder').click();
+  });
+  document.getElementById('btnNewCaseFiles').addEventListener('click', function() {
+    document.getElementById('inputFiles').click();
+  });
+  document.getElementById('inputFolder').addEventListener('change', function(e) {
+    handleIncomingFiles(Array.from(e.target.files || []));
+  });
+  document.getElementById('inputFiles').addEventListener('change', function(e) {
+    handleIncomingFiles(Array.from(e.target.files || []));
+  });
+
+  document.getElementById('btnCaseSettings').addEventListener('click', openEditCaseModal);
+  document.getElementById('btnPrevRoi').addEventListener('click', function() { stepRoi(-1); });
+  document.getElementById('btnNextRoi').addEventListener('click', function() { stepRoi(1); });
+  document.getElementById('btnToolScore').addEventListener('click', function() { setToolMode('score'); });
+  document.getElementById('btnToolRuler').addEventListener('click', function() { setToolMode('ruler'); });
+  document.getElementById('btnUndo').addEventListener('click', undoLastNucleus);
+  document.getElementById('btnToggleOverlay').addEventListener('click', toggleOverlay);
+  document.getElementById('btnResetZoom').addEventListener('click', fitImageToCanvas);
+  document.getElementById('btnFinish').addEventListener('click', openFinishModal);
+
+  document.getElementById('chkAutoAnalyzeDots').addEventListener('change', syncAutoDotUI);
+  document.getElementById('rangeBrightness').addEventListener('input', drawCanvas);
+  document.getElementById('rangeContrast').addEventListener('input', drawCanvas);
+
+  setupCanvasInteractions();
+  setupDragAndDrop();
+  setupKeyboardShortcuts();
+}
+
+function toggleAutoDotDetection() {
+  const chk = document.getElementById('chkAutoAnalyzeDots');
+  chk.checked = !chk.checked;
+  syncAutoDotUI();
+}
+
+function syncAutoDotUI() {
+  const on = document.getElementById('chkAutoAnalyzeDots').checked;
+  const badge = document.getElementById('autoDotBadge');
+  badge.textContent = on ? 'AUTO ON' : 'MANUAL';
+  badge.style.color = on ? '#15803d' : '#b45309';
+}
+
+function isTargetRedOrOrange() {
+  const p = (state.caseInfo.probe || '').toUpperCase();
+  if (p === 'MDM2') {
+    return state.caseInfo.probeKit !== 'zytolight';
+  }
+  const preset = PROBE_PRESETS[p];
+  if (preset && preset.targetColor) {
+    return preset.targetColor === 'orange';
+  }
+  return false;
+}
+
+function renderClassButtons() {
+  const grid = document.getElementById('classGrid');
+  grid.innerHTML = '';
+  CLASS_DEFS.forEach(function(c) {
+    const btn = document.createElement('button');
+    btn.className = 'class-btn' + (state.activeClass === c.id ? ' selected' : '');
+    btn.style.borderColor = state.activeClass === c.id ? c.color : 'var(--border)';
+    btn.innerHTML = `<span class="dot" style="background:${c.color}"></span><span>${c.label}</span>`;
+    btn.onclick = function() { selectClass(c.id); };
+    grid.appendChild(btn);
+  });
+}
+
+function selectClass(classId) {
+  state.activeClass = classId;
+  const def = CLASS_DEFS.find(function(c) { return c.id === classId; });
+  if (def) {
+    state.activeSignals = Object.assign({}, def.defaultSignals);
+    const targetIsRed = isTargetRedOrOrange();
+
+    if (state.caseInfo.assayType === '1p19q') {
+      if (classId === 'normal') state.activeSignals = { g: 2, r: 2, f: 0 };
+      else if (classId === 'deleted' || classId === 'split') state.activeSignals = { g: 2, r: 1, f: 0 };
+    } else if (state.caseInfo.assayType === 'break-apart' && classId === 'normal') {
+      state.activeSignals = { g: 0, r: 0, f: 2 };
+    } else if (state.caseInfo.assayType === 'fusion' && classId === 'split') {
+      state.activeSignals = { g: 1, r: 1, f: 1 };
+    } else if (state.caseInfo.assayType === 'amplification') {
+      if (classId === 'normal') state.activeSignals = { g: 2, r: 2, f: 0 };
+      else if (classId === 'amplified') {
+        state.activeSignals = targetIsRed ? { g: 2, r: 8, f: 0 } : { g: 8, r: 2, f: 0 };
+      }
+    } else if (state.caseInfo.assayType === 'deletion') {
+      if (classId === 'normal') state.activeSignals = { g: 2, r: 2, f: 0 };
+      else if (classId === 'deleted') {
+        state.activeSignals = targetIsRed ? { g: 2, r: 1, f: 0 } : { g: 1, r: 2, f: 0 };
+      }
+    }
+    syncSignalStepperUI();
+  }
+
+  const roi = state.rois[state.activeRoiIndex];
+  if (roi && state.selectedNucleusIndex >= 0 && roi.nuclei[state.selectedNucleusIndex]) {
+    roi.nuclei[state.selectedNucleusIndex].classification = classId;
+    renderNucleusLog();
+    updateSummaryDashboard();
+    drawCanvas();
+  }
+
+  renderClassButtons();
+}
+
+function adjustActiveSignal(channel, delta) {
+  state.activeSignals[channel] = Math.max(0, state.activeSignals[channel] + delta);
+  syncSignalStepperUI();
+
+  const roi = state.rois[state.activeRoiIndex];
+  if (roi && state.selectedNucleusIndex >= 0 && roi.nuclei[state.selectedNucleusIndex]) {
+    roi.nuclei[state.selectedNucleusIndex][channel] = state.activeSignals[channel];
+    renderNucleusLog();
+    updateSummaryDashboard();
+    drawCanvas();
+  }
+}
+
+function syncSignalStepperUI() {
+  document.getElementById('valG').textContent = state.activeSignals.g;
+  document.getElementById('valR').textContent = state.activeSignals.r;
+  document.getElementById('valF').textContent = state.activeSignals.f;
+}
+
+function setActiveP19Set(setKey) {
+  state.activeP19Set = setKey === 'p19' ? 'p19' : 'p1';
+  document.getElementById('btnSet1pq').classList.toggle('active-tool', state.activeP19Set === 'p1');
+  document.getElementById('btnSet19pq').classList.toggle('active-tool', state.activeP19Set === 'p19');
+  document.getElementById('p19SheetDesc').textContent = state.activeP19Set === 'p1'
+    ? '1pq: 1p36 (Orange / R-O, target) / 1q25 (Green / G, ref)'
+    : '19pq: 19q13 (Orange / R-O, target) / 19p13 (Green / G, ref)';
+  updateSummaryDashboard();
+}
+
+function setMdm2Kit(kit) {
+  state.caseInfo.probeKit = (kit === 'zytolight') ? 'zytolight' : 'vysis';
+  updateAssayModeUI();
+  selectClass(state.activeClass);
+  updateSummaryDashboard();
+  drawCanvas();
+}
+
+function updateAssayModeUI() {
+  const assay = state.caseInfo.assayType;
+  const probe = (state.caseInfo.probe || '').toUpperCase();
+  const isP19 = (assay === '1p19q');
+  const isMdm2 = (probe === 'MDM2');
+
+  document.getElementById('p19SheetBar').classList.toggle('visible', isP19);
+  document.getElementById('p19SummaryPanel').style.display = isP19 ? 'block' : 'none';
+  document.getElementById('mdm2KitBar').classList.toggle('visible', isMdm2);
+
+  if (isMdm2) {
+    const isZyto = (state.caseInfo.probeKit === 'zytolight');
+    document.getElementById('btnMdm2Vysis').classList.toggle('active-tool', !isZyto);
+    document.getElementById('btnMdm2Zyto').classList.toggle('active-tool', isZyto);
+    document.getElementById('mdm2KitDesc').textContent = isZyto
+      ? 'ZytoLight MDM2/CEN 12 (Equivocal/Confirmatory) \u2192 Green = MDM2 (Target), Red/Orange = CEN 12 (Control)'
+      : 'Vysis MDM2/CEP 12 (Default) \u2192 Red/Orange = MDM2 (Target), Green = CEP 12 (Control)';
+    document.getElementById('lblSigG').textContent = isZyto ? 'GREEN (MDM2 Tgt)' : 'GREEN (CEP12 Ctrl)';
+    document.getElementById('lblSigR').textContent = isZyto ? 'RED/ORANGE (CEN12 Ctrl)' : 'RED (MDM2 Tgt)';
+    document.getElementById('hdrProbeBadge').textContent = `MDM2 (${isZyto ? 'ZytoLight: G/R' : 'Vysis Default: R/G'})`;
+  } else if (isP19) {
+    document.getElementById('lblSigR').textContent = 'ORANGE / R (Target)';
+    document.getElementById('lblSigG').textContent = 'GREEN (Ref)';
+  } else if (assay === 'amplification' || assay === 'deletion') {
+    const redTgt = isTargetRedOrOrange();
+    document.getElementById('lblSigG').textContent = redTgt ? 'GREEN (Control)' : 'GREEN (Target)';
+    document.getElementById('lblSigR').textContent = redTgt ? 'RED/ORANGE (Target)' : 'RED/ORANGE (Control)';
+  } else {
+    document.getElementById('lblSigG').textContent = 'GREEN (G)';
+    document.getElementById('lblSigR').textContent = 'RED / ORANGE (R/O)';
+  }
+}
+
+/* =========================================================================
+   FOLDER & FILENAME PARSER
+   ========================================================================= */
+function handleIncomingFiles(files) {
+  if (!files || !files.length) return;
+
+  var imageFiles = [];
+  for (var k = 0; k < files.length; k++) {
+    if (/\.(png|jpe?g)$/i.test(files[k].name)) {
+      imageFiles.push(files[k]);
+    }
+  }
+
+  if (!imageFiles.length) {
+    alert("No JPG or PNG image files were found in the selection (" + files.length + " file(s) inspected).");
+    return;
+  }
+
+  if (getTotalNucleiCount() > 0) {
+    var ok = confirm("Starting a new case sequence will replace the current unsaved session. Continue?");
+    if (!ok) return;
+  }
+
+  var parsedEntries = imageFiles.map(function(file, idx) {
+    return parseFileMetadata(file, idx);
+  });
+
+  parsedEntries.sort(function(a, b) {
+    if (a.passOrder !== b.passOrder) return a.passOrder - b.passOrder;
+    if (a.p19Set !== b.p19Set) return a.p19Set.localeCompare(b.p19Set);
+    return a.roiLetter.localeCompare(b.roiLetter, undefined, { numeric: true });
+  });
+
+  state.pendingFiles = parsedEntries;
+
+  var mbEntry = parsedEntries.find(function(e) { return Boolean(e.mbId); });
+  var specEntry = parsedEntries.find(function(e) { return Boolean(e.specId); });
+  var outEntry = parsedEntries.find(function(e) { return Boolean(e.outsideSpecId); });
+  var probeEntry = parsedEntries.find(function(e) { return Boolean(e.probe); });
+  var kitEntry = parsedEntries.find(function(e) { return e.probeKit && e.probeKit !== 'standard'; });
+
+  var firstMb = mbEntry ? mbEntry.mbId : "";
+  var firstSpec = specEntry ? specEntry.specId : "";
+  var firstOutside = outEntry ? outEntry.outsideSpecId : "";
+  var firstProbe = probeEntry ? probeEntry.probe : "1p19q";
+  var preset = PROBE_PRESETS[firstProbe] || { type: "break-apart", target: 50, cutoff: 15 };
+
+  var inferredKit = "standard";
+  if (firstProbe === "MDM2") {
+    inferredKit = kitEntry ? kitEntry.probeKit : "vysis";
+  }
+
+  state.caseInfo.outsideSpecId = firstOutside;
+
+  document.getElementById("cfgMbId").value = firstMb;
+  document.getElementById("cfgSpecId").value = firstSpec;
+  document.getElementById("cfgProbe").value = firstProbe;
+  document.getElementById("cfgAssayType").value = preset.type;
+  document.getElementById("cfgProbeKit").value = inferredKit;
+  document.getElementById("cfgTargetNuclei").value = String(preset.target);
+  document.getElementById("cfgCutoff").value = preset.cutoff;
+
+  renderModalRoiTable(parsedEntries);
+  openModal("caseModal");
+}
+
+function parseFileMetadata(file, idx) {
+  var relPath = file.webkitRelativePath || file.name;
+  var parts = relPath.split("/");
+  var fileName = parts[parts.length - 1];
+  var folderParts = parts.slice(0, -1);
+  var folderPath = folderParts.join("/");
+  var combined = folderPath + " " + fileName;
+  var upperCombined = combined.toUpperCase();
+
+  var mbMatch = combined.match(/(?:^|[^A-Z0-9])(\d{2}\s*MB\s*\d+|MB\s*\d{2}\s*\d+)(?=$|[^A-Z0-9])/i);
+  var mbId = mbMatch ? mbMatch[1].replace(/\s+/g, "").toUpperCase() : "";
+
+  var outsideMatch = combined.match(/\(outside[^)]*?(\d{2}(?:BX|YY|AH|HB)\d+(?:-\d+)?)[^)]*\)/i);
+  var outsideSpecId = outsideMatch ? outsideMatch[1].toUpperCase() : "";
+  var cleanForSpec = combined.replace(/\(outside[^)]*\)/gi, " ");
+  var specMatch = cleanForSpec.match(/\b(\d{2}(?:BX|YY|AH|HB)\d+(?:-\d+)?)\b/i);
+  var specId = specMatch ? specMatch[1].toUpperCase() : "";
+
+  var probe = "";
+  if (/1P\s*\/?\s*19Q|1PQ|19PQ/i.test(upperCombined)) {
+    probe = "1p19q";
+  } else if (/COL1A1.*PDGFB/i.test(upperCombined)) {
+    probe = "COL1A1_PDGFB";
+  } else if (/NAB2.*STAT6/i.test(upperCombined)) {
+    probe = "NAB2_STAT6";
+  } else if (/MYC.*IGH/i.test(upperCombined)) {
+    probe = "MYC_IGH";
+  } else if (/\bC-?MYC\b/i.test(upperCombined)) {
+    probe = "MYC_BA";
+  } else {
+    var keys = Object.keys(PROBE_PRESETS).sort(function(a, b) { return b.length - a.length; });
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (k === "1p19q") continue;
+      var baseGene = k.replace(/_(BA|AMP)$/, "");
+      if (new RegExp("\\b" + baseGene + "\\b", "i").test(upperCombined)) {
+        probe = k;
+        break;
+      }
+    }
+  }
+
+  var probeKit = "standard";
+  if (probe === "MDM2") {
+    if (/ZYTO/i.test(upperCombined)) probeKit = "zytolight";
+    else probeKit = "vysis";
+  }
+
+  var p19Set = "p1";
+  if (folderParts.some(function(p) { return /^19p?q?$/i.test(p.trim()); }) || /\b19(?:PQ|Q)\b/i.test(fileName)) {
+    p19Set = "p19";
+  } else if (folderParts.some(function(p) { return /^1p?q?$/i.test(p.trim()); }) || /\b1P(?:Q)?\b/i.test(fileName)) {
+    p19Set = "p1";
+  }
+
+  var passLabel = "Pass 1 (Main)";
+  var passOrder = 1;
+  var subFoldersWithoutArm = folderParts.filter(function(p) { return !/^(1p|19q|1pq|19pq)$/i.test(p.trim()); });
+  if (/3rd/i.test(folderPath)) {
+    passLabel = "Pass 3 (3rd)";
+    passOrder = 3;
+  } else if (/\(re/i.test(folderPath) || /repeat/i.test(folderPath)) {
+    passLabel = "Pass 2 (Re-count)";
+    passOrder = 2;
+  } else if (subFoldersWithoutArm.length > 1) {
+    var nestedName = subFoldersWithoutArm[subFoldersWithoutArm.length - 1];
+    passLabel = "Pass 2 (" + nestedName.slice(0, 18) + ")";
+    passOrder = 2;
+  }
+
+  var baseNoExt = fileName.replace(/\.[^.]+$/, "");
+  var roiMatch = baseNoExt.match(/(?:_|\s|\))([A-Z0-9]{1,3})$/i);
+  var roiLetter = roiMatch ? roiMatch[1].toUpperCase() : String(idx + 1);
+
+  return {
+    id: "roi_" + Date.now() + "_" + idx,
+    file: file,
+    name: fileName,
+    folderPath: folderPath,
+    mbId: mbId,
+    specId: specId,
+    outsideSpecId: outsideSpecId,
+    probe: probe,
+    probeKit: probeKit,
+    passLabel: passLabel,
+    passOrder: passOrder,
+    p19Set: p19Set,
+    roiLetter: roiLetter,
+    included: true
+  };
+}
+
+function renderModalRoiTable(entries) {
+  document.getElementById('cfgImageCount').textContent = entries.length;
+  const tbody = document.getElementById('cfgRoiTableBody');
+  const tableEl = tbody.closest('table');
+  const isP19 = (document.getElementById('cfgAssayType').value === '1p19q');
+  if (tableEl) tableEl.classList.toggle('hide-p19', !isP19);
+  tbody.innerHTML = '';
+  entries.forEach(function(item, i) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="checkbox" ${item.included ? 'checked' : ''} onchange="state.pendingFiles[${i}].included = this.checked" /></td>
+      <td><strong>${item.roiLetter}</strong></td>
+      <td>${item.passLabel}</td>
+      <td class="col-p19-only">
+        <select onchange="state.pendingFiles[${i}].p19Set = this.value">
+          <option value="p1" ${item.p19Set === 'p1' ? 'selected' : ''}>1pq (1p/1q)</option>
+          <option value="p19" ${item.p19Set === 'p19' ? 'selected' : ''}>19pq (19q/19p)</option>
+        </select>
+      </td>
+      <td>${item.name}</td>
+      <td style="color:var(--muted);">${item.folderPath || '(Root)'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function toggleAllModalRois(checked) {
+  state.pendingFiles.forEach(function(f) { f.included = checked; });
+  renderModalRoiTable(state.pendingFiles);
+}
+
+function onProbeInputInModal() {
+  const p = document.getElementById('cfgProbe').value.trim().toUpperCase();
+  const preset = PROBE_PRESETS[p];
+  if (preset) {
+    document.getElementById('cfgAssayType').value = preset.type;
+    document.getElementById('cfgTargetNuclei').value = String(preset.target);
+    document.getElementById('cfgCutoff').value = String(preset.cutoff);
+  }
+  if (p === 'MDM2' && document.getElementById('cfgProbeKit').value === 'standard') {
+    document.getElementById('cfgProbeKit').value = 'vysis';
+  }
+  if (state.pendingFiles && state.pendingFiles.length) renderModalRoiTable(state.pendingFiles);
+}
+
+function onAssayTypeChangeInModal() {
+  const t = document.getElementById('cfgAssayType').value;
+  if (t === '1p19q') {
+    document.getElementById('cfgTargetNuclei').value = '100';
+    document.getElementById('cfgCutoff').value = '0.90';
+  } else if (t === 'break-apart') {
+    document.getElementById('cfgCutoff').value = '15';
+  } else if (t === 'fusion') {
+    document.getElementById('cfgCutoff').value = '10';
+  } else if (t === 'amplification') {
+    document.getElementById('cfgCutoff').value = '2.0';
+  } else if (t === 'deletion') {
+    document.getElementById('cfgCutoff').value = '30';
+  }
+  if (state.pendingFiles && state.pendingFiles.length) renderModalRoiTable(state.pendingFiles);
+}
+
+function openEditCaseModal() {
+  if (!state.rois.length) return;
+  state.pendingFiles = state.rois;
+  document.getElementById('cfgMbId').value = state.caseInfo.mbId;
+  document.getElementById('cfgSpecId').value = state.caseInfo.specId;
+  document.getElementById('cfgProbe').value = state.caseInfo.probe;
+  document.getElementById('cfgAssayType').value = state.caseInfo.assayType;
+  document.getElementById('cfgProbeKit').value = state.caseInfo.probeKit || 'standard';
+  document.getElementById('cfgTargetNuclei').value = String(state.caseInfo.targetNuclei);
+  document.getElementById('cfgCutoff').value = state.caseInfo.cutoff;
+  renderModalRoiTable(state.pendingFiles);
+  openModal('caseModal');
+}
+
+function applyCaseConfig() {
+  const probeVal = document.getElementById("cfgProbe").value.trim() || "1p19q";
+  let kitVal = document.getElementById("cfgProbeKit").value;
+  if (probeVal.toUpperCase() === "MDM2" && kitVal === "standard") {
+    kitVal = "vysis";
+  }
+
+  state.caseInfo = {
+    mbId: document.getElementById("cfgMbId").value.trim() || "UNSPECIFIED_MB",
+    specId: document.getElementById("cfgSpecId").value.trim() || "UNSPECIFIED_SPEC",
+    outsideSpecId: state.caseInfo.outsideSpecId || "",
+    probe: probeVal,
+    probeKit: kitVal,
+    assayType: document.getElementById("cfgAssayType").value,
+    targetNuclei: parseInt(document.getElementById("cfgTargetNuclei").value, 10) || 50,
+    cutoff: parseFloat(document.getElementById("cfgCutoff").value) || 15
+  };
+
+  var isNewLoad = (state.pendingFiles !== state.rois);
+  if (!isNewLoad) {
+    finalizeCaseSession(false);
+    return;
+  }
+
+  var selected = state.pendingFiles.filter(function(f) { return f.included; });
+  if (!selected.length) {
+    alert("Please select at least one ROI image.");
+    return;
+  }
+
+  Promise.all(selected.map(function(item) {
+    return loadImageFromFile(item.file).then(function(imgObj) {
+      return {
+        id: item.id,
+        file: item.file,
+        name: item.name,
+        folderPath: item.folderPath,
+        mbId: item.mbId,
+        specId: item.specId,
+        outsideSpecId: item.outsideSpecId,
+        probe: item.probe,
+        passLabel: item.passLabel,
+        passOrder: item.passOrder,
+        p19Set: item.p19Set,
+        roiLetter: item.roiLetter,
+        included: item.included,
+        imgObj: imgObj,
+        width: imgObj.naturalWidth,
+        height: imgObj.naturalHeight,
+        nuclei: []
+      };
+    });
+  })).then(function(loadedRois) {
+    state.rois = loadedRois;
+    state.ruler = { refDiameterPx: null, tempPoints: [], lastMeasurement: null };
+    document.getElementById("rulerCalLabel").textContent = "Auto (from detected dots)";
+    finalizeCaseSession(true);
+  }).catch(function(err) {
+    alert("Failed to load one or more ROI images: " + err);
+  });
+}
+
+function finalizeCaseSession(isNewLoad) {
+  closeModal("caseModal");
+  document.getElementById("dropzone").style.display = "none";
+  var outsideSuffix = state.caseInfo.outsideSpecId ? (" (ext: " + state.caseInfo.outsideSpecId + ")") : "";
+  document.getElementById("hdrCaseBadge").textContent = state.caseInfo.mbId + " | " + state.caseInfo.specId + outsideSuffix;
+  document.getElementById("hdrProbeBadge").textContent = state.caseInfo.probe + " (" + state.caseInfo.assayType + ")";
+  document.getElementById("lblTargetNuclei").textContent = state.caseInfo.targetNuclei;
+  updateAssayModeUI();
+
+  ["btnCaseSettings", "btnFinish", "btnPrevRoi", "btnNextRoi"].forEach(function(id) {
+    document.getElementById(id).disabled = false;
+  });
+
+  selectClass("normal");
+  renderRoiSidebar();
+  if (isNewLoad || state.activeRoiIndex < 0) {
+    selectRoi(0);
+  } else {
+    updateSummaryDashboard();
+    drawCanvas();
+  }
+}
+
+function loadImageFromFile(file) {
+  return new Promise(function(resolve, reject) {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function() { resolve(img); };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+function renderRoiSidebar() {
+  const container = document.getElementById('roiListContainer');
+  container.innerHTML = '';
+
+  const activeRois = state.rois.filter(function(r) { return r.included; });
+  document.getElementById('roiProgressLabel').textContent = `${activeRois.filter(function(r) { return r.nuclei.length > 0; }).length} / ${activeRois.length} scored`;
+
+  const passes = Array.from(new Set(activeRois.map(function(r) { return r.passLabel; })));
+  passes.forEach(function(pass) {
+    const groupRois = activeRois.filter(function(r) { return r.passLabel === pass; });
+    const groupNuclei = groupRois.reduce(function(s, r) { return s + r.nuclei.length; }, 0);
+
+    const header = document.createElement('div');
+    header.className = 'pass-group-title';
+    header.innerHTML = `<span>${pass}</span><span>${groupNuclei} cells</span>`;
+    container.appendChild(header);
+
+    groupRois.forEach(function(roi) {
+      const realIdx = state.rois.indexOf(roi);
+      const div = document.createElement('div');
+      div.className = 'roi-item' + (realIdx === state.activeRoiIndex ? ' active' : '');
+      div.onclick = function() { selectRoi(realIdx); };
+      const setTag = state.caseInfo.assayType === '1p19q' ? `[${roi.p19Set.toUpperCase()}] ` : '';
+      div.innerHTML = `
+        <div style="min-width:0;">
+          <div class="roi-title">${setTag}ROI ${roi.roiLetter} &mdash; ${roi.name}</div>
+          <div class="roi-sub">${roi.width}&times;${roi.height}px</div>
+        </div>
+        <span class="roi-count-pill ${roi.nuclei.length ? 'has-counts' : ''}">${roi.nuclei.length}</span>
+      `;
+      container.appendChild(div);
+    });
+  });
+}
+
+function selectRoi(index) {
+  if (index < 0 || index >= state.rois.length) return;
+  state.activeRoiIndex = index;
+  state.selectedNucleusIndex = -1;
+  const roi = state.rois[index];
+
+  if (state.caseInfo.assayType === '1p19q' && roi.p19Set) {
+    setActiveP19Set(roi.p19Set);
+  }
+
+  offscreenCanvas.width = roi.width;
+  offscreenCanvas.height = roi.height;
+  offscreenCtx.drawImage(roi.imgObj, 0, 0);
+
+  document.getElementById('activeRoiLabel').textContent = `${roi.passLabel} | ROI ${roi.roiLetter} (${roi.name})`;
+  document.getElementById('btnUndo').disabled = roi.nuclei.length === 0;
+
+  fitImageToCanvas();
+  renderRoiSidebar();
+  renderNucleusLog();
+  updateSummaryDashboard();
+}
+
+function stepRoi(delta) {
+  const includedIndices = state.rois.map(function(r, i) { return r.included ? i : -1; }).filter(function(i) { return i >= 0; });
+  if (!includedIndices.length) return;
+  const pos = includedIndices.indexOf(state.activeRoiIndex);
+  const nextPos = (pos + delta + includedIndices.length) % includedIndices.length;
+  selectRoi(includedIndices[nextPos]);
+}
+
+function resizeCanvas() {
+  const wrapper = document.getElementById('canvasWrapper');
+  canvas.width = wrapper.clientWidth;
+  canvas.height = wrapper.clientHeight;
+  drawCanvas();
+}
+
+function fitImageToCanvas() {
+  const roi = state.rois[state.activeRoiIndex];
+  if (!roi) return;
+  const pad = 20;
+  const scaleX = (canvas.width - pad * 2) / roi.width;
+  const scaleY = (canvas.height - pad * 2) / roi.height;
+  state.view.scale = Math.min(scaleX, scaleY, 2.5);
+  state.view.offsetX = (canvas.width - roi.width * state.view.scale) / 2;
+  state.view.offsetY = (canvas.height - roi.height * state.view.scale) / 2;
+  drawCanvas();
+}
+
+function screenToImage(sx, sy) {
+  return {
+    x: (sx - state.view.offsetX) / state.view.scale,
+    y: (sy - state.view.offsetY) / state.view.scale
+  };
+}
+
+function setupCanvasInteractions() {
+  canvas.addEventListener('wheel', function(e) {
+    e.preventDefault();
+    if (state.activeRoiIndex < 0) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const zoomFactor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+    const newScale = Math.min(Math.max(state.view.scale * zoomFactor, 0.2), 14);
+    state.view.offsetX = mx - (mx - state.view.offsetX) * (newScale / state.view.scale);
+    state.view.offsetY = my - (my - state.view.offsetY) * (newScale / state.view.scale);
+    state.view.scale = newScale;
+    drawCanvas();
+  }, { passive: false });
+
+  canvas.addEventListener('mousedown', function(e) {
+    if (state.activeRoiIndex < 0) return;
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+
+    if (e.button === 1 || e.button === 2 || e.shiftKey) {
+      state.view.isPanning = true;
+      state.view.panStartX = sx - state.view.offsetX;
+      state.view.panStartY = sy - state.view.offsetY;
+      return;
+    }
+
+    if (e.button === 0) {
+      const pt = screenToImage(sx, sy);
+      const roi = state.rois[state.activeRoiIndex];
+      if (pt.x < 0 || pt.y < 0 || pt.x >= roi.width || pt.y >= roi.height) return;
+
+      if (state.toolMode === 'ruler') {
+        handleRulerClick(pt);
+      } else {
+        state.dragEllipse.active = true;
+        state.dragEllipse.startX = pt.x;
+        state.dragEllipse.startY = pt.y;
+        state.dragEllipse.currX = pt.x;
+        state.dragEllipse.currY = pt.y;
+        drawCanvas();
+      }
+    }
+  });
+
+  canvas.addEventListener('mousemove', function(e) {
+    if (state.view.isPanning) {
+      const rect = canvas.getBoundingClientRect();
+      state.view.offsetX = (e.clientX - rect.left) - state.view.panStartX;
+      state.view.offsetY = (e.clientY - rect.top) - state.view.panStartY;
+      drawCanvas();
+      return;
+    }
+    if (state.dragEllipse.active && state.activeRoiIndex >= 0) {
+      const rect = canvas.getBoundingClientRect();
+      const pt = screenToImage(e.clientX - rect.left, e.clientY - rect.top);
+      const roi = state.rois[state.activeRoiIndex];
+      state.dragEllipse.currX = Math.max(0, Math.min(roi.width, pt.x));
+      state.dragEllipse.currY = Math.max(0, Math.min(roi.height, pt.y));
+      drawCanvas();
+    }
+  });
+
+  window.addEventListener('mouseup', function() {
+    if (state.view.isPanning) {
+      state.view.isPanning = false;
+    }
+    if (state.dragEllipse.active) {
+      finishEllipseStretch();
+    }
+  });
+
+  canvas.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+}
+
+function setToolMode(mode) {
+  state.toolMode = mode;
+  state.ruler.tempPoints = [];
+  state.dragEllipse.active = false;
+  document.getElementById('btnToolScore').classList.toggle('active-tool', mode === 'score');
+  document.getElementById('btnToolRuler').classList.toggle('active-tool', mode === 'ruler');
+  drawCanvas();
+}
+
+function handleRulerClick(pt) {
+  state.ruler.tempPoints.push(pt);
+  if (state.ruler.tempPoints.length === 2) {
+    const p1 = state.ruler.tempPoints[0];
+    const p2 = state.ruler.tempPoints[1];
+    const distPx = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    if (!state.ruler.refDiameterPx) {
+      state.ruler.refDiameterPx = Math.max(distPx, 1);
+      document.getElementById('rulerCalLabel').textContent = `${state.ruler.refDiameterPx.toFixed(1)} px (click 2 spots to measure)`;
+    } else {
+      const ratio = distPx / state.ruler.refDiameterPx;
+      state.ruler.lastMeasurement = { p1: p1, p2: p2, distPx: distPx, ratio: ratio };
+      document.getElementById('rulerCalLabel').textContent = `1\u00D8=${state.ruler.refDiameterPx.toFixed(1)}px | Split: ${ratio.toFixed(2)}\u00D8`;
+    }
+    state.ruler.tempPoints = [];
+  }
+  drawCanvas();
+}
+
+/* =========================================================================
+   UNIFIED SINGLE-CLICK CIRCLE OR DRAG-STRETCH ELLIPSE + SIGNAL ANALYZER
+   ========================================================================= */
+function finishEllipseStretch() {
+  const de = state.dragEllipse;
+  de.active = false;
+
+  const roi = state.rois[state.activeRoiIndex];
+  if (!roi) return;
+
+  const dx = Math.abs(de.currX - de.startX);
+  const dy = Math.abs(de.currY - de.startY);
+  const dragDist = Math.hypot(dx, dy);
+
+  let cx, cy, rx, ry;
+
+  if (dragDist < 5) {
+    // Quick click: select existing cell if clicked inside, otherwise place standard circle
+    const ix = Math.round(de.startX);
+    const iy = Math.round(de.startY);
+    for (let i = roi.nuclei.length - 1; i >= 0; i--) {
+      const n = roi.nuclei[i];
+      const normD = Math.pow((ix - n.cx) / Math.max(n.rx, 1), 2) + Math.pow((iy - n.cy) / Math.max(n.ry, 1), 2);
+      if (normD <= 1.0) {
+        selectExistingNucleus(i);
+        return;
+      }
+    }
+    const defR = parseInt(document.getElementById('rangeDefaultRadius').value, 10) || 18;
+    cx = ix;
+    cy = iy;
+    rx = defR;
+    ry = defR;
+  } else {
+    // Keep exact stretched ellipse boundary (for overlapping or dumbbell-shaped nuclei)
+    cx = Math.round((de.startX + de.currX) / 2);
+    cy = Math.round((de.startY + de.currY) / 2);
+    rx = Math.max(Math.round(dx / 2), 6);
+    ry = Math.max(Math.round(dy / 2), 6);
+  }
+
+  const analysis = analyzeEllipseRegion(cx, cy, rx, ry, roi.width, roi.height);
+  const autoAnalyze = document.getElementById('chkAutoAnalyzeDots').checked;
+
+  let finalClass = state.activeClass;
+  let g = state.activeSignals.g;
+  let r = state.activeSignals.r;
+  let f = state.activeSignals.f;
+
+  if (autoAnalyze) {
+    g = analysis.g;
+    r = analysis.r;
+    f = analysis.f;
+    finalClass = analysis.inferredClass;
+    state.activeClass = finalClass;
+    state.activeSignals = { g: g, r: r, f: f };
+    syncSignalStepperUI();
+    renderClassButtons();
+  }
+
+  const globalIndex = getTotalNucleiCount() + 1;
+  roi.nuclei.push({
+    globalId: globalIndex,
+    localId: roi.nuclei.length + 1,
+    p19Set: state.activeP19Set,
+    cx: cx,
+    cy: cy,
+    rx: rx,
+    ry: ry,
+    classification: finalClass,
+    g: g,
+    r: r,
+    f: f,
+    areaPx: analysis.areaPx,
+    meanDapiBlue: analysis.meanBlue,
+    spots: autoAnalyze ? analysis.spots : [],
+    blockAmp: Boolean(analysis.hasBlockAmp),
+    maxClusterRatio: analysis.maxClusterRatio || 0,
+    maxSplitDiameters: analysis.maxSplitDiameters,
+    minPairDiameters: analysis.minPairDiameters
+  });
+
+  state.selectedNucleusIndex = roi.nuclei.length - 1;
+  document.getElementById('btnUndo').disabled = false;
+  document.getElementById('lastTraceDetail').textContent = autoAnalyze
+    ? `#${roi.nuclei.length}: ${rx * 2}\u00D7${ry * 2}px | ${analysis.conditionNote}`
+    : `#${roi.nuclei.length}: ${rx * 2}\u00D7${ry * 2}px | Manual (${finalClass})`;
+
+  renderRoiSidebar();
+  renderNucleusLog();
+  updateSummaryDashboard();
+  drawCanvas();
+}
+
+function selectExistingNucleus(idx) {
+  const roi = state.rois[state.activeRoiIndex];
+  if (!roi || !roi.nuclei[idx]) return;
+  state.selectedNucleusIndex = idx;
+  const n = roi.nuclei[idx];
+  state.activeClass = n.classification;
+  state.activeSignals = { g: n.g, r: n.r, f: n.f };
+  syncSignalStepperUI();
+  renderClassButtons();
+  renderNucleusLog();
+  drawCanvas();
+}
+
+function analyzeEllipseRegion(cx, cy, rx, ry, imgW, imgH) {
+  const x0 = Math.max(0, Math.floor(cx - rx));
+  const y0 = Math.max(0, Math.floor(cy - ry));
+  const x1 = Math.min(imgW - 1, Math.ceil(cx + rx));
+  const y1 = Math.min(imgH - 1, Math.ceil(cy + ry));
+  const pw = Math.max(1, x1 - x0 + 1);
+  const ph = Math.max(1, y1 - y0 + 1);
+
+  const imgData = offscreenCtx.getImageData(x0, y0, pw, ph).data;
+  const areaPx = Math.round(Math.PI * rx * ry);
+
+  let sumBlue = 0;
+  let insidePixels = 0;
+  const spots = [];
+  const visited = new Uint8Array(pw * ph);
+
+  function isInsideEllipse(imgX, imgY) {
+    const nx = (imgX - cx) / rx;
+    const ny = (imgY - cy) / ry;
+    return (nx * nx + ny * ny) <= 1.0;
+  }
+
+  // Connected-component grouping for discrete bright puncta and signal clusters inside the ellipse
+  for (let py = 0; py < ph; py++) {
+    for (let px = 0; px < pw; px++) {
+      const imgX = x0 + px;
+      const imgY = y0 + py;
+      if (!isInsideEllipse(imgX, imgY)) continue;
+
+      const pIdx = py * pw + px;
+      const rawIdx = pIdx * 4;
+      const r = imgData[rawIdx], g = imgData[rawIdx + 1], b = imgData[rawIdx + 2];
+      sumBlue += b;
+      insidePixels++;
+
+      if (visited[pIdx]) continue;
+
+      const isYellow = r > 115 && g > 115 && Math.abs(r - g) < 60 && b < 160;
+      const isGreen = !isYellow && g > 135 && g > r * 1.32 && g > b * 1.15;
+      const isRed = !isYellow && r > 135 && r > g * 1.32 && r > b * 1.22;
+
+      if (isYellow || isGreen || isRed) {
+        let sSumX = 0, sSumY = 0, sCount = 0;
+        let hasR = false, hasG = false, hasY = false;
+        const qx = [px], qy = [py];
+        visited[pIdx] = 1;
+
+        while (qx.length) {
+          const cx0 = qx.pop(), cy0 = qy.pop();
+          const cIdx = cy0 * pw + cx0;
+          const cr = imgData[cIdx * 4], cg = imgData[cIdx * 4 + 1], cb = imgData[cIdx * 4 + 2];
+          sSumX += (x0 + cx0);
+          sSumY += (y0 + cy0);
+          sCount++;
+
+          if (cr > 115 && cg > 115 && Math.abs(cr - cg) < 60 && cb < 160) hasY = true;
+          else if (cg > 125 && cg > cr * 1.25) hasG = true;
+          else if (cr > 125 && cr > cg * 1.25) hasR = true;
+
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              const ny = cy0 + dy, nx = cx0 + dx;
+              if (ny < 0 || ny >= ph || nx < 0 || nx >= pw) continue;
+              const nIdx = ny * pw + nx;
+              if (visited[nIdx]) continue;
+              if (!isInsideEllipse(x0 + nx, y0 + ny)) continue;
+              const nr = imgData[nIdx * 4], ng = imgData[nIdx * 4 + 1], nb = imgData[nIdx * 4 + 2];
+              const nSpot = (nr > 110 && ng > 110 && Math.abs(nr - ng) < 65 && nb < 165) ||
+                            (ng > 125 && ng > nr * 1.25 && ng > nb * 1.12) ||
+                            (nr > 125 && nr > ng * 1.25 && nr > nb * 1.18);
+              if (nSpot && sCount < 450) {
+                visited[nIdx] = 1;
+                qx.push(nx);
+                qy.push(ny);
+              }
+            }
+          }
+        }
+
+        // Ignore 1-pixel compression speckles
+        if (sCount >= 2) {
+          const spotType = (hasY || (hasR && hasG)) ? 'F' : (hasG ? 'G' : 'R');
+          const spotDiam = Math.max(2 * Math.sqrt(sCount / Math.PI), 3.5);
+          spots.push({
+            type: spotType,
+            x: sSumX / sCount,
+            y: sSumY / sCount,
+            pixelCount: sCount,
+            diameterPx: spotDiam
+          });
+        }
+      }
+    }
+  }
+
+  const meanBlue = insidePixels > 0 ? Math.round(sumBlue / insidePixels) : 0;
+
+  let estG = 0, estR = 0, estF = 0;
+  spots.forEach(function(sp) {
+    if (sp.type === 'F') estF++;
+    else if (sp.type === 'G') estG++;
+    else if (sp.type === 'R') estR++;
+  });
+
+  const gSpots = spots.filter(function(s) { return s.type === 'G'; });
+  const rSpots = spots.filter(function(s) { return s.type === 'R'; });
+
+  // Greedy nearest-neighbor G-R pairing using the larger individual signal's diameter
+  let maxSplitDiameters = 0;
+  let minPairDiameters = 999;
+  const usedG = new Set();
+  const usedR = new Set();
+  let closePairCount = 0;
+  let splitPairCount = 0;
+
+  const allPairs = [];
+  gSpots.forEach(function(gs, gi) {
+    rSpots.forEach(function(rs, ri) {
+      const largerDiam = state.ruler.refDiameterPx || Math.max(gs.diameterPx, rs.diameterPx, 3.5);
+      const distDiam = Math.hypot(gs.x - rs.x, gs.y - rs.y) / largerDiam;
+      allPairs.push({ gi: gi, ri: ri, distDiam: distDiam });
+    });
+  });
+  allPairs.sort(function(a, b) { return a.distDiam - b.distDiam; });
+
+  allPairs.forEach(function(pair) {
+    if (usedG.has(pair.gi) || usedR.has(pair.ri)) return;
+    usedG.add(pair.gi);
+    usedR.add(pair.ri);
+    if (pair.distDiam < minPairDiameters) minPairDiameters = pair.distDiam;
+    if (pair.distDiam > maxSplitDiameters) maxSplitDiameters = pair.distDiam;
+    if (pair.distDiam < 2.0) closePairCount++;
+    else splitPairCount++;
+  });
+
+  const unpairedGCount = gSpots.length - usedG.size;
+  const unpairedRCount = rSpots.length - usedR.size;
+
+  const assay = state.caseInfo.assayType;
+  const probeUpper = (state.caseInfo.probe || '').toUpperCase();
+  const redIsTarget = isTargetRedOrOrange();
+  const targetSpotType = redIsTarget ? 'R' : 'G';
+  const targetSpots = spots.filter(function(sp) { return sp.type === targetSpotType; });
+
+  // Estimate baseline normal signal diameter (from ruler reference or median small spot diameter)
+  const smallDiams = targetSpots
+    .map(function(sp) { return sp.diameterPx; })
+    .filter(function(d) { return d > 0 && d <= 12.0; })
+    .sort(function(a, b) { return a - b; });
+  const medianSmallDiam = smallDiams.length
+    ? smallDiams[Math.floor(smallDiams.length / 2)]
+    : 4.0;
+  const normSignalDiam = state.ruler.refDiameterPx || medianSmallDiam;
+
+  let maxClusterRatio = 0;
+  let hasBlockAmp = false;
+  targetSpots.forEach(function(sp) {
+    const ratioToNorm = sp.diameterPx / Math.max(normSignalDiam, 1.0);
+    if (ratioToNorm > maxClusterRatio) maxClusterRatio = ratioToNorm;
+    if (ratioToNorm >= 5.0) hasBlockAmp = true;
+  });
+
+  const totG = estG + estF;
+  const totR = estR + estF;
+  let tgtTotal = redIsTarget ? totR : totG;
+  if (hasBlockAmp && tgtTotal < 6) tgtTotal = 6;
+  const ctrlTotal = redIsTarget ? totG : totR;
+
+  let inferredClass = 'normal';
+  let conditionNote = `G:${totG} R:${totR} F:${estF}`;
+
+  if (assay === 'break-apart') {
+    const fivePrimeColor = PROBE_5PRIME_COLOR[probeUpper] || null;
+    const hasSeparatedPair = (splitPairCount > 0);
+    const hasIsolatedG = (unpairedGCount > 0 && unpairedRCount === 0 && (estF + closePairCount) >= 1);
+    const hasIsolatedR = (unpairedRCount > 0 && unpairedGCount === 0 && (estF + closePairCount) >= 1);
+
+    if (hasSeparatedPair) {
+      if (maxSplitDiameters < 2.4) {
+        inferredClass = 'borderline';
+        conditionNote = `Close split ${maxSplitDiameters.toFixed(1)}x\u00D8 (>=2.0x)`;
+      } else {
+        inferredClass = 'split';
+        conditionNote = `Split ${maxSplitDiameters.toFixed(1)}x\u00D8`;
+      }
+    } else if (hasIsolatedG || hasIsolatedR) {
+      const isoColor = hasIsolatedG ? 'green' : 'red';
+      if (fivePrimeColor && isoColor === fivePrimeColor) {
+        inferredClass = 'nonfunctional';
+        conditionNote = `Isolated 5' (${isoColor === 'green' ? 'G' : 'R'}) - non-func`;
+      } else {
+        inferredClass = 'split';
+        conditionNote = `Isolated 3' (${isoColor === 'green' ? 'G' : 'R'})`;
+      }
+    } else {
+      inferredClass = 'normal';
+      conditionNote = maxSplitDiameters > 0
+        ? `Normal (<2.0x\u00D8: ${maxSplitDiameters.toFixed(1)}x)`
+        : `Normal (${estF + closePairCount} fused/adj)`;
+    }
+  } else if (assay === 'fusion') {
+    // Per user rule: 1 or more fusion signals (yellow or close apposed G/R pair < 2.0x Ø) = positive for that nucleus
+    const totalFusedSignals = estF + closePairCount;
+    if (totalFusedSignals >= 1) {
+      inferredClass = 'split';
+      conditionNote = `Fusion+ (${estF}Y + ${closePairCount} close G/R)`;
+    } else {
+      inferredClass = 'normal';
+      conditionNote = `No fusion (${estG}G ${estR}R)`;
+    }
+  } else if (assay === 'amplification') {
+    const cellRatio = ctrlTotal > 0 ? (tgtTotal / ctrlTotal) : tgtTotal;
+    if (hasBlockAmp || tgtTotal >= 6 || cellRatio >= 2.0) {
+      inferredClass = 'amplified';
+      conditionNote = hasBlockAmp
+        ? `Block amp (${maxClusterRatio.toFixed(1)}x \u00D8; Tgt:${tgtTotal}/Ctrl:${ctrlTotal})`
+        : `Amplified (Tgt:${tgtTotal}/Ctrl:${ctrlTotal})`;
+    } else if (tgtTotal >= 4 || cellRatio >= 1.5) {
+      inferredClass = 'borderline';
+      conditionNote = `Gain (Tgt:${tgtTotal}/Ctrl:${ctrlTotal})`;
+    } else {
+      inferredClass = 'normal';
+      conditionNote = `Normal (Tgt:${tgtTotal}/Ctrl:${ctrlTotal})`;
+    }
+  } else if (assay === 'deletion' || assay === '1p19q') {
+    if (ctrlTotal >= 2 && tgtTotal <= 1) {
+      inferredClass = 'deleted';
+      conditionNote = tgtTotal === 0 ? `Homozygous del (0/${ctrlTotal})` : `Deletion (1/${ctrlTotal})`;
+    } else {
+      inferredClass = 'normal';
+      conditionNote = `Normal (${tgtTotal}/${ctrlTotal})`;
+    }
+  }
+
+  return {
+    areaPx: areaPx,
+    meanBlue: meanBlue,
+    spots: spots,
+    g: estG,
+    r: estR,
+    f: estF,
+    inferredClass: inferredClass,
+    conditionNote: conditionNote,
+    hasBlockAmp: hasBlockAmp,
+    maxClusterRatio: Number(maxClusterRatio.toFixed(2)),
+    maxSplitDiameters: Number(maxSplitDiameters.toFixed(2)),
+    minPairDiameters: minPairDiameters < 900 ? Number(minPairDiameters.toFixed(2)) : null
+  };
+}
+
+function undoLastNucleus() {
+  const roi = state.rois[state.activeRoiIndex];
+  if (!roi || !roi.nuclei.length) return;
+  roi.nuclei.pop();
+  state.selectedNucleusIndex = roi.nuclei.length - 1;
+  document.getElementById('btnUndo').disabled = roi.nuclei.length === 0;
+  renderRoiSidebar();
+  renderNucleusLog();
+  updateSummaryDashboard();
+  drawCanvas();
+}
+
+function deleteNucleus(localIdx) {
+  const roi = state.rois[state.activeRoiIndex];
+  if (!roi) return;
+  roi.nuclei.splice(localIdx, 1);
+  roi.nuclei.forEach(function(n, i) { n.localId = i + 1; });
+  state.selectedNucleusIndex = -1;
+  renderRoiSidebar();
+  renderNucleusLog();
+  updateSummaryDashboard();
+  drawCanvas();
+}
+
+function toggleOverlay() {
+  state.showOverlay = !state.showOverlay;
+  document.getElementById('btnToggleOverlay').textContent = state.showOverlay ? 'Hide Markers (H)' : 'Show Markers (H)';
+  drawCanvas();
+}
+
+function drawCanvas() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const roi = state.rois[state.activeRoiIndex];
+  if (!roi) return;
+
+  ctx.save();
+  ctx.translate(state.view.offsetX, state.view.offsetY);
+  ctx.scale(state.view.scale, state.view.scale);
+
+  const br = document.getElementById('rangeBrightness').value;
+  const ct = document.getElementById('rangeContrast').value;
+  ctx.filter = `brightness(${br}%) contrast(${ct}%)`;
+  ctx.drawImage(roi.imgObj, 0, 0);
+  ctx.filter = 'none';
+
+  if (state.showOverlay) {
+    renderAnnotationsOnContext(ctx, roi, 1 / state.view.scale);
+  }
+
+  // Live rubber-band ellipse preview while stretching
+  if (state.dragEllipse.active) {
+    const de = state.dragEllipse;
+    const cx = (de.startX + de.currX) / 2;
+    const cy = (de.startY + de.currY) / 2;
+    const rx = Math.max(Math.abs(de.currX - de.startX) / 2, 2);
+    const ry = Math.max(Math.abs(de.currY - de.startY) / 2, 2);
+
+    ctx.save();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2 / state.view.scale;
+    ctx.setLineDash([5 / state.view.scale, 3 / state.view.scale]);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (state.ruler.tempPoints.length === 1) {
+    const p = state.ruler.tempPoints[0];
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4 / state.view.scale, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (state.ruler.lastMeasurement) {
+    const m = state.ruler.lastMeasurement;
+    ctx.strokeStyle = m.ratio >= 2.0 ? '#ef4444' : '#22c55e';
+    ctx.lineWidth = 2 / state.view.scale;
+    ctx.beginPath();
+    ctx.moveTo(m.p1.x, m.p1.y);
+    ctx.lineTo(m.p2.x, m.p2.y);
+    ctx.stroke();
+
+    ctx.font = `bold ${Math.round(13 / state.view.scale)}px sans-serif`;
+    ctx.fillStyle = '#fef08a';
+    ctx.fillText(`${m.ratio.toFixed(2)}x \u00D8`, (m.p1.x + m.p2.x) / 2 + 4, (m.p1.y + m.p2.y) / 2 - 4);
+  }
+
+  ctx.restore();
+}
+
+function renderAnnotationsOnContext(targetCtx, roi, invScale) {
+  roi.nuclei.forEach(function(n, idx) {
+    const def = CLASS_DEFS.find(function(c) { return c.id === n.classification; }) || CLASS_DEFS[0];
+    const isSelected = (idx === state.selectedNucleusIndex);
+    const centerX = n.cx;
+    const centerY = n.cy;
+    const rx = n.rx || 18;
+    const ry = n.ry || 18;
+
+    targetCtx.save();
+    targetCtx.strokeStyle = isSelected ? '#ffffff' : def.color;
+    targetCtx.lineWidth = Math.max((isSelected ? 2.6 : 1.8) * invScale, 1.5);
+    if (n.classification === 'nonfunctional') {
+      targetCtx.setLineDash([4 * invScale, 3 * invScale]);
+    }
+    targetCtx.beginPath();
+    targetCtx.ellipse(centerX, centerY, rx, ry, 0, 0, Math.PI * 2);
+    targetCtx.stroke();
+    targetCtx.restore();
+
+    if (Array.isArray(n.spots)) {
+      n.spots.forEach(function(sp) {
+        targetCtx.strokeStyle = sp.type === 'G' ? '#4ade80' : (sp.type === 'R' ? '#f87171' : '#facc15');
+        targetCtx.lineWidth = Math.max(1.3 * invScale, 1.1);
+        targetCtx.beginPath();
+        targetCtx.arc(sp.x, sp.y, Math.max(3.3 * invScale, 2.5), 0, Math.PI * 2);
+        targetCtx.stroke();
+      });
+    }
+
+    const setPrefix = state.caseInfo.assayType === '1p19q' ? `${(n.p19Set || 'p1').toUpperCase()} ` : '';
+    const nfTag = n.classification === 'nonfunctional' ? ' NF' : '';
+    const blkTag = n.blockAmp ? ' BLK' : '';
+    const label = `${setPrefix}#${n.localId} [G${n.g + n.f} R${n.r + n.f}]${nfTag}${blkTag}`;
+    const fontSize = Math.max(Math.round(11 * invScale), 11);
+    targetCtx.font = `bold ${fontSize}px sans-serif`;
+    const textW = targetCtx.measureText(label).width;
+
+    targetCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    targetCtx.fillRect(centerX - textW / 2 - 3, centerY - ry - fontSize - 6, textW + 6, fontSize + 4);
+
+    targetCtx.fillStyle = def.color;
+    targetCtx.textAlign = 'center';
+    targetCtx.fillText(label, centerX, centerY - ry - 5);
+  });
+}
+
+function getAllScoredNuclei() {
+  const list = [];
+  state.rois.filter(function(r) { return r.included; }).forEach(function(roi) {
+    roi.nuclei.forEach(function(n) {
+      list.push(Object.assign({}, n, { roiLetter: roi.roiLetter, passLabel: roi.passLabel, fileName: roi.name }));
+    });
+  });
+  return list;
+}
+
+function getTotalNucleiCount() {
+  return getAllScoredNuclei().length;
+}
+
+function compute1p19qMetrics(nucleiArr) {
+  function calcArm(setKey) {
+    const cells = nucleiArr.filter(function(n) { return (n.p19Set || 'p1') === setKey; });
+    const cnt = cells.length;
+    if (!cnt) {
+      return { count: 0, orangeMean: 0, greenMean: 0, armRatio: 0, pctRefToTargetGe2: 0, status: 'PENDING' };
+    }
+    let sumO = 0, sumG = 0, ge2Count = 0;
+    cells.forEach(function(c) {
+      const o = (c.r || 0) + (c.f || 0);
+      const g = (c.g || 0) + (c.f || 0);
+      sumO += o;
+      sumG += g;
+      const refToTgt = o > 0 ? (g / o) : (g > 0 ? 2.0 : 0.0);
+      if (refToTgt >= 2.0) ge2Count++;
+    });
+    const armRatio = sumG > 0 ? (sumO / sumG) : 0;
+    const pctGe2 = (ge2Count / cnt) * 100;
+    const isDel = (armRatio <= 0.90 && pctGe2 >= 20.0);
+    const isEqv = (!isDel && (armRatio <= 0.95 || (pctGe2 >= 15.0 && pctGe2 < 20.0)));
+    return {
+      count: cnt,
+      orangeMean: Number((sumO / cnt).toFixed(2)),
+      greenMean: Number((sumG / cnt).toFixed(2)),
+      armRatio: Number(armRatio.toFixed(2)),
+      pctRefToTargetGe2: Number(pctGe2.toFixed(1)),
+      status: isDel ? 'DEL' : (isEqv ? 'EQV' : 'NEG')
+    };
+  }
+
+  const p1 = calcArm('p1');
+  const p19 = calcArm('p19');
+  let overallVerdict = 'PENDING';
+  let verdictClass = '';
+
+  if (p1.count > 0 || p19.count > 0) {
+    if (p1.status === 'DEL' && p19.status === 'DEL') {
+      overallVerdict = 'POSITIVE for 1p/19q co-deletion';
+      verdictClass = 'status-pos';
+    } else if (p1.status === 'DEL' || p19.status === 'DEL') {
+      overallVerdict = `POSITIVE for partial deletion (${p1.status === 'DEL' ? '1p' : '19q'} only)`;
+      verdictClass = 'status-eqv';
+    } else if (p1.status === 'EQV' || p19.status === 'EQV') {
+      overallVerdict = 'EQUIVOCAL for 1p/19q deletion';
+      verdictClass = 'status-eqv';
+    } else {
+      overallVerdict = 'NEGATIVE for 1p/19q co-deletion';
+      verdictClass = 'status-neg';
+    }
+  }
+
+  return { p1: p1, p19: p19, overallVerdict: overallVerdict, verdictClass: verdictClass };
+}
+
+function renderNucleusLog() {
+  const roi = state.rois[state.activeRoiIndex];
+  const tbody = document.getElementById('nucleusLogBody');
+  if (!roi || !roi.nuclei.length) {
+    document.getElementById('currentRoiCountBadge').textContent = '0 cells';
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Click or stretch over a nucleus</td></tr>';
+    return;
+  }
+
+  document.getElementById('currentRoiCountBadge').textContent = `${roi.nuclei.length} cells`;
+  tbody.innerHTML = '';
+  roi.nuclei.slice().reverse().forEach(function(n, revIdx) {
+    const realIdx = roi.nuclei.length - 1 - revIdx;
+    const def = CLASS_DEFS.find(function(c) { return c.id === n.classification; }) || CLASS_DEFS[0];
+    const tag = state.caseInfo.assayType === '1p19q' ? `${(n.p19Set || 'p1').toUpperCase()}/` : '';
+    const tr = document.createElement('tr');
+    if (realIdx === state.selectedNucleusIndex) tr.style.background = '#dce6fb';
+    tr.style.cursor = 'pointer';
+    tr.onclick = function() { selectExistingNucleus(realIdx); };
+    tr.innerHTML = `
+      <td><strong>#${n.localId}</strong></td>
+      <td style="color:${def.color};font-weight:bold;">${tag}${def.id}${n.blockAmp ? ' (blk)' : ''}</td>
+      <td>G${n.g + n.f}/R${n.r + n.f}/F${n.f}</td>
+      <td>${n.areaPx}</td>
+      <td><button style="padding:1px 5px;font-size:10px;" onclick="event.stopPropagation(); deleteNucleus(${realIdx})">&times;</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function updateSummaryDashboard() {
+  const all = getAllScoredNuclei();
+  const total = all.length;
+  const target = state.caseInfo.targetNuclei || 50;
+  const assay = state.caseInfo.assayType;
+  const cutoff = state.caseInfo.cutoff;
+
+  const roisWithCounts = state.rois.filter(function(r) { return r.included && r.nuclei.length > 0; }).length;
+  document.getElementById('kpiTotal').textContent = assay === '1p19q'
+    ? `${total} / ${target * 2}`
+    : `${total} / ${target}`;
+  document.getElementById('kpiRoiUsed').textContent = `Across ${roisWithCounts} ROI(s)`;
+
+  const nonFuncCount = all.filter(function(n) { return n.classification === 'nonfunctional'; }).length;
+  const meanArea = total ? Math.round(all.reduce(function(s, n) { return s + (n.areaPx || 0); }, 0) / total) : 0;
+  const meanBlue = total ? Math.round(all.reduce(function(s, n) { return s + (n.meanDapiBlue || 0); }, 0) / total) : 0;
+  document.getElementById('kpiArea').textContent = `${meanArea} px\u00B2`;
+  document.getElementById('kpiDapi').textContent = `DAPI: ${total ? meanBlue : '\u2014'} | Non-func: ${nonFuncCount}`;
+
+  if (assay === '1p19q') {
+    const m19 = compute1p19qMetrics(all);
+    const banner = document.getElementById('caseVerdictBanner');
+    banner.className = `status-banner ${m19.verdictClass}`;
+    banner.textContent = total ? m19.overallVerdict : `Awaiting 1pq & 19pq nuclei (0 / ${target * 2})`;
+
+    document.getElementById('kpiPrimaryLabel').textContent = '1p:1q / 19q:19p Ratio';
+    document.getElementById('kpiPrimaryPct').textContent = `${m19.p1.armRatio.toFixed(2)} / ${m19.p19.armRatio.toFixed(2)}`;
+    document.getElementById('kpiInclusivePct').textContent = `>=2.0x: 1q:1p ${m19.p1.pctRefToTargetGe2}% | 19p:19q ${m19.p19.pctRefToTargetGe2}%`;
+    document.getElementById('kpiMeanSignals').textContent = `1pq: ${m19.p1.count}/${target} | 19pq: ${m19.p19.count}/${target}`;
+    document.getElementById('kpiRatio').textContent = `O/G means: ${m19.p1.orangeMean}/${m19.p1.greenMean} & ${m19.p19.orangeMean}/${m19.p19.greenMean}`;
+
+    document.getElementById('p19SummaryBody').innerHTML = `
+      <tr>
+        <td><strong>1pq</strong></td>
+        <td>${m19.p1.count}/${target}</td>
+        <td>${m19.p1.armRatio.toFixed(2)}</td>
+        <td>${m19.p1.pctRefToTargetGe2.toFixed(1)}%</td>
+        <td>${m19.p1.status}</td>
+      </tr>
+      <tr>
+        <td><strong>19pq</strong></td>
+        <td>${m19.p19.count}/${target}</td>
+        <td>${m19.p19.armRatio.toFixed(2)}</td>
+        <td>${m19.p19.pctRefToTargetGe2.toFixed(1)}%</td>
+        <td>${m19.p19.status}</td>
+      </tr>
+    `;
+  } else {
+    if (!total) {
+      document.getElementById('caseVerdictBanner').className = 'status-banner';
+      document.getElementById('caseVerdictBanner').textContent = `Awaiting scored nuclei (0 / ${target})`;
+      document.getElementById('kpiPrimaryPct').textContent = '0.0%';
+      document.getElementById('kpiInclusivePct').textContent = 'Incl. borderline: 0.0%';
+      document.getElementById('kpiMeanSignals').textContent = 'G: 0.0 | R: 0.0';
+      document.getElementById('kpiRatio').textContent = 'Ratio: \u2014 | Fused: 0.0';
+      document.getElementById('passBreakdownBody').innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No data yet</td></tr>';
+      return;
+    }
+
+    // Non-functional / isolated 5' patterns are documented in total evaluated cells but NOT counted as functional positive
+    const splitCount = all.filter(function(n) { return n.classification === 'split'; }).length;
+    const borderlineCount = all.filter(function(n) { return n.classification === 'borderline'; }).length;
+    const delCount = all.filter(function(n) { return n.classification === 'deleted'; }).length;
+
+    const sumG = all.reduce(function(s, n) { return s + n.g + n.f; }, 0);
+    const sumR = all.reduce(function(s, n) { return s + n.r + n.f; }, 0);
+    const sumF = all.reduce(function(s, n) { return s + n.f; }, 0);
+    const meanG = sumG / total;
+    const meanR = sumR / total;
+    const meanF = sumF / total;
+
+    const redIsTarget = isTargetRedOrOrange();
+    const targetSum = redIsTarget ? sumR : sumG;
+    const ctrlSum = redIsTarget ? sumG : sumR;
+    const targetToCtrlRatio = ctrlSum > 0 ? (targetSum / ctrlSum) : 0;
+
+    let countGe6 = 0;
+    let countBlockAmp = 0;
+    all.forEach(function(n) {
+      const tgtSig = redIsTarget ? (n.r + n.f) : (n.g + n.f);
+      if (tgtSig >= 6 || n.classification === 'amplified' || n.blockAmp) countGe6++;
+      if (n.blockAmp || (n.classification === 'amplified' && tgtSig >= 8)) countBlockAmp++;
+    });
+    const pctGe6 = (countGe6 / total) * 100;
+    const pctBlockAmp = (countBlockAmp / total) * 100;
+
+    let verdictText = '';
+    let verdictClass = 'status-neg';
+
+    if (assay === 'break-apart' || assay === 'fusion') {
+      document.getElementById('kpiPrimaryLabel').textContent = assay === 'break-apart' ? 'Rearranged (Split) %' : 'Fusion-Positive %';
+      const strictPct = (splitCount / total) * 100;
+      const inclPct = ((splitCount + borderlineCount) / total) * 100;
+      document.getElementById('kpiPrimaryPct').textContent = `${strictPct.toFixed(1)}% (${splitCount}/${total})`;
+      document.getElementById('kpiInclusivePct').textContent = `Incl. borderline: ${inclPct.toFixed(1)}% (${splitCount + borderlineCount}/${total})`;
+
+      if (strictPct >= cutoff) {
+        verdictClass = 'status-pos';
+        verdictText = `POSITIVE (${strictPct.toFixed(1)}% >= ${cutoff}% cutoff)`;
+      } else if (inclPct >= cutoff) {
+        verdictClass = 'status-eqv';
+        verdictText = `BORDERLINE / EQUIVOCAL (Strict ${strictPct.toFixed(1)}%, Incl. Bdl ${inclPct.toFixed(1)}%)`;
+      } else {
+        verdictClass = 'status-neg';
+        verdictText = `NEGATIVE (${strictPct.toFixed(1)}% < ${cutoff}% cutoff)`;
+      }
+    } else if (assay === 'amplification') {
+      const pUpper = (state.caseInfo.probe || '').toUpperCase();
+      const requires50Pct = (pUpper === 'EGFR' || pUpper === 'MDM2');
+      const cellCutoff = requires50Pct ? 50.0 : 10.0;
+      document.getElementById('kpiPrimaryLabel').textContent = 'Amp Cells / Ratio';
+      document.getElementById('kpiPrimaryPct').textContent = `${pctGe6.toFixed(1)}% (${targetToCtrlRatio.toFixed(2)}x)`;
+      document.getElementById('kpiInclusivePct').textContent = `>=6 sig: ${countGe6}/${total} | Block: ${pctBlockAmp.toFixed(1)}%`;
+
+      if (pctGe6 >= cellCutoff || targetToCtrlRatio >= 2.0) {
+        verdictClass = 'status-pos';
+        verdictText = `AMPLIFIED (${pctGe6.toFixed(1)}% >= ${cellCutoff}% cells; Ratio ${targetToCtrlRatio.toFixed(2)})`;
+      } else if ((requires50Pct && pctGe6 >= 20.0) || (!requires50Pct && pctGe6 >= 5.0) || targetToCtrlRatio >= 1.8) {
+        verdictClass = 'status-eqv';
+        verdictText = `EQUIVOCAL (${pctGe6.toFixed(1)}% cells; Ratio ${targetToCtrlRatio.toFixed(2)})`;
+      } else {
+        verdictClass = 'status-neg';
+        verdictText = `NON-AMPLIFIED (${pctGe6.toFixed(1)}% < ${cellCutoff}% cells; Ratio ${targetToCtrlRatio.toFixed(2)})`;
+      }
+    } else if (assay === 'deletion') {
+      document.getElementById('kpiPrimaryLabel').textContent = 'Deleted Nuclei %';
+      const delPct = (delCount / total) * 100;
+      document.getElementById('kpiPrimaryPct').textContent = `${delPct.toFixed(1)}% (${delCount}/${total})`;
+      document.getElementById('kpiInclusivePct').textContent = `Target/Ctrl ratio: ${targetToCtrlRatio.toFixed(2)}`;
+      if (delPct >= cutoff) {
+        verdictClass = 'status-pos';
+        verdictText = `DELETION DETECTED (${delPct.toFixed(1)}% >= ${cutoff}%)`;
+      } else {
+        verdictClass = 'status-neg';
+        verdictText = `NO DELETION (${delPct.toFixed(1)}% < ${cutoff}%)`;
+      }
+    }
+
+    const banner = document.getElementById('caseVerdictBanner');
+    banner.className = `status-banner ${verdictClass}`;
+    banner.textContent = verdictText;
+
+    document.getElementById('kpiMeanSignals').textContent = `G: ${meanG.toFixed(2)} | R: ${meanR.toFixed(2)}`;
+    document.getElementById('kpiRatio').textContent = `Tgt/Ctrl: ${targetToCtrlRatio.toFixed(2)} | Fused: ${meanF.toFixed(2)}`;
+  }
+
+  const passBody = document.getElementById('passBreakdownBody');
+  passBody.innerHTML = '';
+  if (!total) {
+    passBody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No data yet</td></tr>';
+    return;
+  }
+  const redIsTarget = isTargetRedOrOrange();
+  const passes = Array.from(new Set(all.map(function(n) { return n.passLabel; })));
+  passes.forEach(function(p) {
+    const sub = all.filter(function(n) { return n.passLabel === p; });
+    const sCnt = sub.filter(function(n) { return n.classification === 'split'; }).length;
+    const bCnt = sub.filter(function(n) { return n.classification === 'borderline'; }).length;
+    const pG = sub.reduce(function(s, n) { return s + n.g + n.f; }, 0);
+    const pR = sub.reduce(function(s, n) { return s + n.r + n.f; }, 0);
+    const pTgt = redIsTarget ? pR : pG;
+    const pCtrl = redIsTarget ? pG : pR;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${p.replace(/\s*\(.*\)/, '')}</td>
+      <td>${sub.length}</td>
+      <td>${((sCnt / sub.length) * 100).toFixed(1)}%</td>
+      <td>${(((sCnt + bCnt) / sub.length) * 100).toFixed(1)}%</td>
+      <td>${pCtrl > 0 ? (pTgt / pCtrl).toFixed(2) : '\u2014'}</td>
+    `;
+    passBody.appendChild(tr);
+  });
+}
+
+/* =========================================================================
+   FINISH ACTION: LOCALSTORAGE BRIDGE + SINGLE-FILE HTML & JSON AUDIT BUNDLES
+   ========================================================================= */
+function renderAnnotatedImageDataUrl(roi, mimeType, quality) {
+  const expCanvas = document.createElement('canvas');
+  expCanvas.width = roi.width;
+  expCanvas.height = roi.height;
+  const eCtx = expCanvas.getContext('2d');
+
+  eCtx.drawImage(roi.imgObj, 0, 0);
+  renderAnnotationsOnContext(eCtx, roi, 1.0);
+
+  const setTag = state.caseInfo.assayType === '1p19q' ? ` | Set: ${roi.p19Set.toUpperCase()}` : '';
+  const kitTag = (state.caseInfo.probe.toUpperCase() === 'MDM2') ? ` (${state.caseInfo.probeKit})` : '';
+  const stamp = `${state.caseInfo.mbId} | ${state.caseInfo.specId} | ${state.caseInfo.probe}${kitTag}${setTag} | ${roi.passLabel} | ROI ${roi.roiLetter} | Scored: ${roi.nuclei.length}`;
+  eCtx.font = 'bold 14px sans-serif';
+  const tw = eCtx.measureText(stamp).width;
+  eCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+  eCtx.fillRect(10, 10, tw + 18, 26);
+  eCtx.fillStyle = '#38bdf8';
+  eCtx.fillText(stamp, 19, 28);
+
+  return expCanvas.toDataURL(mimeType || 'image/jpeg', quality || 0.86);
+}
+
+function buildExportPayload(includeEmbeddedImages) {
+  const all = getAllScoredNuclei();
+  const total = all.length;
+  const splitCount = all.filter(function(n) { return n.classification === 'split'; }).length;
+  const borderlineCount = all.filter(function(n) { return n.classification === 'borderline'; }).length;
+  const nonFuncCount = all.filter(function(n) { return n.classification === 'nonfunctional'; }).length;
+  const ampCount = all.filter(function(n) { return n.classification === 'amplified'; }).length;
+  const delCount = all.filter(function(n) { return n.classification === 'deleted'; }).length;
+  const sumG = all.reduce(function(s, n) { return s + n.g + n.f; }, 0);
+  const sumR = all.reduce(function(s, n) { return s + n.r + n.f; }, 0);
+  const p19Metrics = compute1p19qMetrics(all);
+
+  const redIsTarget = isTargetRedOrOrange();
+  const targetSum = redIsTarget ? sumR : sumG;
+  const ctrlSum = redIsTarget ? sumG : sumR;
+  const targetToCtrlRatio = ctrlSum > 0 ? Number((targetSum / ctrlSum).toFixed(2)) : 1.00;
+
+  let countGe6 = 0;
+  let countBlockAmp = 0;
+  all.forEach(function(n) {
+    const tgtSig = redIsTarget ? (n.r + n.f) : (n.g + n.f);
+    if (tgtSig >= 6 || n.classification === 'amplified' || n.blockAmp) countGe6++;
+    if (n.blockAmp || (n.classification === 'amplified' && tgtSig >= 8)) countBlockAmp++;
+  });
+  const blockAmpPctVal = total ? Number(((countBlockAmp / total) * 100).toFixed(1)) : 0.0;
+
+  const auditNoteEl = document.getElementById('finishAuditNote');
+  const auditNote = auditNoteEl ? auditNoteEl.value.trim() : '';
+
+  const scoredRois = state.rois.filter(function(r) { return r.included && r.nuclei.length > 0; });
+
+  return {
+    schemaVersion: '1.8',
+    exportedAt: new Date().toISOString(),
+    caseInfo: state.caseInfo,
+    auditNote: auditNote || null,
+    verdictBanner: document.getElementById('caseVerdictBanner').textContent,
+    reportingBridge: {
+      probeKey: state.caseInfo.probe,
+      probeKit: state.caseInfo.probeKit || 'standard',
+      accessionNo: state.caseInfo.specId,
+      outsideAccessionNo: state.caseInfo.outsideSpecId || null,
+      unpairedCount: splitCount,
+      totalCount: total,
+      ampRatio: targetToCtrlRatio,
+      pct6Signals: total ? Number(((countGe6 / total) * 100).toFixed(1)) : 0.0,
+      blockAmpPct: blockAmpPctVal,
+      delPct: total ? Number(((delCount / total) * 100).toFixed(1)) : 0.0,
+      p1p19q: {
+        ratio1p1q: p19Metrics.p1.armRatio,
+        pct1q1p: p19Metrics.p1.pctRefToTargetGe2,
+        ratio19q19p: p19Metrics.p19.armRatio,
+        pct19p19q: p19Metrics.p19.pctRefToTargetGe2,
+        overallVerdict: p19Metrics.overallVerdict
+      }
+    },
+    summary: {
+      totalNucleiScored: total,
+      targetNuclei: state.caseInfo.targetNuclei,
+      functionalPositiveCount: splitCount,
+      functionalPositivePct: total ? Number(((splitCount / total) * 100).toFixed(2)) : 0,
+      borderlineCount: borderlineCount,
+      inclusiveRearrangedPct: total ? Number((((splitCount + borderlineCount) / total) * 100).toFixed(2)) : 0,
+      nonFunctionalExcludedCount: nonFuncCount,
+      amplifiedCount: ampCount,
+      blockAmplifiedCount: countBlockAmp,
+      blockAmpPct: blockAmpPctVal,
+      deletedCount: delCount,
+      meanGreenSignals: total ? Number((sumG / total).toFixed(2)) : 0,
+      meanRedOrOrangeSignals: total ? Number((sumR / total).toFixed(2)) : 0,
+      targetToControlRatio: targetToCtrlRatio,
+      meanEllipseAreaPx: total ? Math.round(all.reduce(function(s, n) { return s + (n.areaPx || 0); }, 0) / total) : 0,
+      meanDapiBlueIntensity: total ? Math.round(all.reduce(function(s, n) { return s + (n.meanDapiBlue || 0); }, 0) / total) : 0
+    },
+    rois: scoredRois.map(function(r) {
+      const entry = {
+        roiLetter: r.roiLetter,
+        passLabel: r.passLabel,
+        p19Set: r.p19Set,
+        fileName: r.name,
+        width: r.width,
+        height: r.height,
+        nucleiCount: r.nuclei.length,
+        nuclei: r.nuclei.map(function(n) {
+          return {
+            globalId: n.globalId,
+            localId: n.localId,
+            p19Set: n.p19Set,
+            x: n.cx,
+            y: n.cy,
+            rx: n.rx,
+            ry: n.ry,
+            classification: n.classification,
+            g: n.g,
+            r: n.r,
+            f: n.f,
+            areaPx: n.areaPx,
+            meanDapiBlue: n.meanDapiBlue,
+            blockAmp: Boolean(n.blockAmp),
+            maxClusterRatio: n.maxClusterRatio || 0,
+            maxSplitDiameters: n.maxSplitDiameters,
+            minPairDiameters: n.minPairDiameters
+          };
+        })
+      };
+      if (includeEmbeddedImages) {
+        entry.annotatedImageDataUrl = renderAnnotatedImageDataUrl(r, 'image/jpeg', 0.85);
+      }
+      return entry;
+    })
+  };
+}
+
+function openFinishModal() {
+  refreshFinishJsonPreview();
+  openModal('finishModal');
+}
+
+function refreshFinishJsonPreview() {
+  const lightPayload = buildExportPayload(false);
+  const jsonStr = JSON.stringify(lightPayload, null, 2);
+  document.getElementById('exportJsonText').value = jsonStr;
+
+  const lsKey = `FISH_ROI_SCORE_${state.caseInfo.mbId}`;
+  try {
+    localStorage.setItem(lsKey, jsonStr);
+    localStorage.setItem('FISH_ROI_SCORE_LATEST', jsonStr);
+    document.getElementById('lsKeyLabel').textContent = `${lsKey} & FISH_ROI_SCORE_LATEST`;
+  } catch (e) {
+    console.warn('localStorage write skipped:', e);
+  }
+}
+
+function copyExportJson() {
+  const ta = document.getElementById('exportJsonText');
+  ta.select();
+  navigator.clipboard.writeText(ta.value);
+  alert('JSON copied to clipboard.');
+}
+
+function downloadJsonAuditBundle() {
+  const fullPayload = buildExportPayload(true);
+  const jsonStr = JSON.stringify(fullPayload, null, 2);
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  triggerDownload(url, `${state.caseInfo.mbId}_${state.caseInfo.specId}_${state.caseInfo.probe}_FISH_Audit.json`);
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, function(m) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+  });
+}
+
+function downloadHtmlAuditReport() {
+  const payload = buildExportPayload(true);
+  const c = payload.caseInfo;
+  const s = payload.summary;
+
+  const roiBlocks = payload.rois.map(function(r) {
+    const rowsHtml = r.nuclei.map(function(n) {
+      return `<tr>
+        <td>#${n.localId}</td>
+        <td>${escapeHtml(n.classification)}${n.blockAmp ? ' (Block ' + (n.maxClusterRatio || 5) + 'x)' : ''}</td>
+        <td>G:${n.g} / R:${n.r} / F:${n.f}</td>
+        <td>(${n.x}, ${n.y})</td>
+        <td>${n.rx * 2}&times;${n.ry * 2} px (${n.areaPx} px&sup2;)</td>
+        <td>${n.maxSplitDiameters ? n.maxSplitDiameters + 'x &Oslash;' : '&mdash;'}</td>
+      </tr>`;
+    }).join('');
+
+    return `
+      <div class="roi-card">
+        <h3>${escapeHtml(r.passLabel)} &mdash; ROI ${escapeHtml(r.roiLetter)} (${escapeHtml(r.fileName)}) &mdash; ${r.nucleiCount} nuclei</h3>
+        <img src="${r.annotatedImageDataUrl}" alt="ROI ${escapeHtml(r.roiLetter)}" />
+        <table>
+          <thead>
+            <tr><th>Cell</th><th>Classification</th><th>Signals (G/R/F)</th><th>Center</th><th>Ellipse Size</th><th>Max G-R Split</th></tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>`;
+  }).join('');
+
+  const auditHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FISH Quantitative Audit &mdash; ${escapeHtml(c.mbId)} (${escapeHtml(c.specId)})</title>
+<style>
+  body { font-family: "Lucida Grande", Tahoma, Verdana, Arial, sans-serif; background: #e8f5e9; color: #111827; margin: 20px; font-size: 12px; }
+  .container { max-width: 1100px; margin: 0 auto; background: #f4f6fc; border: 2px solid #8fa3c8; padding: 18px; }
+  h1 { color: #0033cc; font-size: 18px; margin-top: 0; border-bottom: 1px dotted #0033cc; padding-bottom: 6px; }
+  .verdict { background: #ffffff; border: 1px solid #8fa3c8; padding: 8px 12px; font-weight: bold; font-size: 13px; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; background: #ffffff; margin-bottom: 14px; font-size: 11px; }
+  th, td { border: 1px solid #b8c4dc; padding: 5px 7px; text-align: left; }
+  th { background: #eef4fb; font-weight: bold; }
+  .roi-card { background: #ffffff; border: 1px solid #8fa3c8; padding: 12px; margin-bottom: 18px; page-break-inside: avoid; }
+  .roi-card h3 { margin: 0 0 8px 0; color: #1e3a8a; font-size: 13px; }
+  .roi-card img { max-width: 100%; height: auto; border: 1px solid #334155; margin-bottom: 10px; display: block; }
+  @media print { body { background: #ffffff; margin: 0; } .container { border: none; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>FISH Quantitative ROI Audit Record &mdash; ${escapeHtml(c.mbId)}</h1>
+  <div class="verdict">Evaluated Result: ${escapeHtml(payload.verdictBanner)}</div>
+  <table>
+    <tr><th>MB Report ID</th><td>${escapeHtml(c.mbId)}</td><th>Specimen ID</th><td>${escapeHtml(c.specId)}${c.outsideSpecId ? ' (Outside: ' + escapeHtml(c.outsideSpecId) + ')' : ''}</td></tr>
+    <tr><th>Probe / Kit</th><td>${escapeHtml(c.probe)} (${escapeHtml(c.probeKit)})</td><th>Assay Type / Cutoff</th><td>${escapeHtml(c.assayType)} (Cutoff: ${c.cutoff})</td></tr>
+    <tr><th>Total Nuclei Scored</th><td>${s.totalNucleiScored} (Target: ${s.targetNuclei})</td><th>Functional Positive</th><td>${s.functionalPositiveCount} / ${s.totalNucleiScored} (${s.functionalPositivePct}%)</td></tr>
+    <tr><th>Borderline / Non-Functional</th><td>Borderline: ${s.borderlineCount} | Non-func (excl): ${s.nonFunctionalExcludedCount}</td><th>Target / Control Ratio</th><td>${s.targetToControlRatio} (Block amp: ${s.blockAmpPct}%; Mean G: ${s.meanGreenSignals}, Mean R: ${s.meanRedOrOrangeSignals})</td></tr>
+    <tr><th>Exported Timestamp</th><td colspan="3">${escapeHtml(payload.exportedAt)}${payload.auditNote ? ' &mdash; <strong>Note:</strong> ' + escapeHtml(payload.auditNote) : ''}</td></tr>
+  </table>
+  <h2>Scored Regions of Interest (${payload.rois.length} ROIs)</h2>
+  ${roiBlocks || '<p>No scored ROIs recorded.</p>'}
+</div>
+</body>
+</html>`;
+
+  const blob = new Blob([auditHtml], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  triggerDownload(url, `${state.caseInfo.mbId}_${state.caseInfo.specId}_${state.caseInfo.probe}_FISH_Audit.html`);
+}
+
+function triggerDownload(url, filename) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function setupDragAndDrop() {
+  const wrapper = document.getElementById('canvasWrapper');
+  const dz = document.getElementById('dropzone');
+
+  wrapper.addEventListener('dragover', function(e) {
+    e.preventDefault();
+    dz.classList.add('dragover');
+  });
+  wrapper.addEventListener('dragleave', function() { dz.classList.remove('dragover'); });
+  wrapper.addEventListener('drop', function(e) {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    if (e.dataTransfer.files && e.dataTransfer.files.length) {
+      handleIncomingFiles(Array.from(e.dataTransfer.files));
+    }
+  });
+}
+
+function setupKeyboardShortcuts() {
+  window.addEventListener('keydown', function(e) {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+    if (['1', '2', '3', '4', '5', '6'].indexOf(e.key) !== -1) {
+      const idx = parseInt(e.key, 10) - 1;
+      if (CLASS_DEFS[idx]) selectClass(CLASS_DEFS[idx].id);
+    } else if (e.key.toLowerCase() === 'a') {
+      toggleAutoDotDetection();
+    } else if (e.key.toLowerCase() === 's') {
+      setToolMode('score');
+    } else if (e.key.toLowerCase() === 'd') {
+      setToolMode('ruler');
+    } else if (e.key.toLowerCase() === 'h') {
+      toggleOverlay();
+    } else if (e.key === 'ArrowRight') {
+      stepRoi(1);
+    } else if (e.key === 'ArrowLeft') {
+      stepRoi(-1);
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      undoLastNucleus();
+    }
+  });
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+init();
+</script>
+<div id = "footer">
+<p align="center">Last upated on 17-Dec-2026,<br>
+The html form was created by Vibe programming in Gemini.<br>
+Anatomical Pathology Division, Queen Mary Hospital, Hong Kong.</p>
+</div>
+</body>
+</html>
