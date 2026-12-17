@@ -68,6 +68,13 @@ input[type="text"], select, button, input[type="button"], input[type="reset"] {
   border-radius: 3px;
   padding: 3px 7px;
   background-color: #ffffff;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+#specimenSite {
+  width: 100%;
+  box-sizing: border-box;
+  max-width: 100%;
 }
 button:hover, input[type="button"]:hover, input[type="reset"]:hover {
   background-color: #dce6fb;
@@ -1267,7 +1274,7 @@ function applyRoiScorerData(data) {
   if (statusEl) {
     var mbLabel = info.mbId ? (" [" + info.mbId + "]") : "";
     var remindHtml = missingLabels.length
-      ? " — <span style='color:#b45309;font-weight:bold;'>Please complete highlighted fields (" + missingLabels.join(", ") + ")</span>"
+      ? " &mdash; <span style='color:#b45309;font-weight:bold;'>Please complete highlighted fields (" + missingLabels.join(", ") + ")</span>"
       : "";
     statusEl.innerHTML = "<span style='color:#15803d;font-weight:bold;'>Imported" + mbLabel + " (" + (sum.totalNucleiScored || bridge.totalCount || 0) + " nuclei)</span>" + remindHtml;
   }
