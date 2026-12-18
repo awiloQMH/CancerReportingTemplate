@@ -608,7 +608,7 @@ function calcGridLive(prefix) {
 
   if (prefix === "amp") {
     if (count > 0) {
-      var ratio = (totalRef > 0) ? (totalTgt / totalRef).toFixed(2) : "0.00";
+      var ratio = (totalRef > 0) ? (totalTgt / totalRef).toFixed(2) : (totalTgt > 0 ? "9.99" : "0.00");
       var pct6 = ((count6OrMore / count) * 100).toFixed(1);
       var meanRef = (totalRef / count).toFixed(2);
 
@@ -1165,14 +1165,19 @@ function applyRoiScorerData(data) {
   } else if (test && (test.type === "AMPLIFICATION" || test.type === "DELETION")) {
     var prefix = (test.type === "AMPLIFICATION") ? "amp" : "del";
     var flatCells = [];
+    var effectiveKit = (testKey === "MDM2")
+      ? String(bridge.probeKit || info.probeKit || document.getElementById("mdm2KitSelect").value || "zytolight").toLowerCase()
+      : "standard";
+    var orangeIsTarget = (testKey === "MDM2")
+      ? (effectiveKit !== "zytolight")
+      : (test.orange && test.orange.toUpperCase().indexOf("CEN") === -1 && test.orange.toUpperCase().indexOf("AFF3") === -1);
+
     for (var r2 = 0; r2 < allRois.length; r2++) {
       var nList = Array.isArray(allRois[r2].nuclei) ? allRois[r2].nuclei : [];
       for (var c2 = 0; c2 < nList.length; c2++) {
         var n = nList[c2];
         var gTot = (parseFloat(n.g) || 0) + (parseFloat(n.f) || 0);
         var rTot = (parseFloat(n.r) || 0) + (parseFloat(n.f) || 0);
-        // Orange/Red is target for ERBB2/ERBB3/ERBB4/KRAS/MYCN/Vysis, Green is target for ZytoLight MDM2/EGFR/MET/BRAF/FGFR1/CDKN2A/PTEN
-        var orangeIsTarget = (test.orange && test.orange.toUpperCase().indexOf("CEN") === -1 && test.orange.toUpperCase().indexOf("AFF3") === -1);
         var tgtVal = orangeIsTarget ? rTot : gTot;
         var refVal = orangeIsTarget ? gTot : rTot;
         flatCells.push([tgtVal, refVal]);
@@ -1224,13 +1229,13 @@ function applyRoiScorerData(data) {
   }
 
   // Handle MDM2 kit polarity from JSON if present
-  if (testKey === "MDM2" && (bridge.probeKit || info.probeKit)) {
-    var kitVal = String(bridge.probeKit || info.probeKit).toLowerCase();
+  if (testKey === "MDM2") {
+    var kitVal = String(bridge.probeKit || info.probeKit || "").toLowerCase();
     var kitSel = document.getElementById("mdm2KitSelect");
-    if (kitSel) {
-      kitSel.value = (kitVal === "vysis") ? "vysis" : "zytolight";
-      onMdm2KitChange();
+    if (kitSel && (kitVal === "vysis" || kitVal === "zytolight")) {
+      kitSel.value = kitVal;
     }
+    onMdm2KitChange();
   }
 
   // Clear default placeholder values on fields NOT provided by the JSON file and highlight them
