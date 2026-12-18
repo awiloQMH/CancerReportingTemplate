@@ -279,18 +279,6 @@
     justify-content: space-between;
     gap: 12px;
   }
-  #footer {
-    background: var(--panel-bg);
-    border-top: 1px solid var(--border-strong);
-    padding: 4px 14px;
-    font-size: 11px;
-    color: var(--muted);
-    text-align: center;
-    flex-shrink: 0;
-  }
-  #footer p {
-    margin: 0;
-  }
 
   /* Right Sidebar: Fieldset Cards matching Pathology Templates */
   .sidebar-right {
@@ -779,10 +767,6 @@
     </fieldset>
   </aside>
 </div>
-<div id="footer">
-<p>Last updated on 17-Dec-2026 &mdash; Created by Vibe programming in Gemini &mdash; Anatomical Pathology Division, Queen Mary Hospital, Hong Kong.</p>
-</div>
-
 
 <!-- CASE CONFIRMATION MODAL -->
 <div class="modal-backdrop" id="caseModal">
@@ -1211,28 +1195,11 @@ function updateAssayModeUI() {
 function handleIncomingFiles(files) {
   if (!files || !files.length) return;
 
-  var jsonFiles = [];
   var imageFiles = [];
   for (var k = 0; k < files.length; k++) {
-    if (/\.json$/i.test(files[k].name)) {
-      jsonFiles.push(files[k]);
-    } else if (/\.(png|jpe?g)$/i.test(files[k].name)) {
+    if (/\.(png|jpe?g)$/i.test(files[k].name)) {
       imageFiles.push(files[k]);
     }
-  }
-
-  if (jsonFiles.length && !imageFiles.length) {
-    var reader = new FileReader();
-    reader.onload = function(ev) {
-      try {
-        var parsed = JSON.parse(ev.target.result);
-        restoreSessionFromAuditJson(parsed);
-      } catch (err) {
-        alert("Could not parse JSON audit file: " + err.message);
-      }
-    };
-    reader.readAsText(jsonFiles[0]);
-    return;
   }
 
   if (!imageFiles.length) {
@@ -1297,17 +1264,14 @@ function parseFileMetadata(file, idx) {
   var combined = folderPath + " " + fileName;
   var upperCombined = combined.toUpperCase();
 
-  // Universal year-agnostic MB & BX specimen parsing (supports 26MB/27MB, 26BX/27BX, block suffixes like -A2 or -5)
-  var mbMatch = combined.match(/(?:^|[^A-Z0-9])(\d{2,4}\s*MB\s*\d+|MB\s*\d{2,4}\s*\d+)(?=$|[^A-Z0-9])/i);
+  var mbMatch = combined.match(/(?:^|[^A-Z0-9])(\d{2}\s*MB\s*\d+|MB\s*\d{2}\s*\d+)(?=$|[^A-Z0-9])/i);
   var mbId = mbMatch ? mbMatch[1].replace(/\s+/g, "").toUpperCase() : "";
 
-  var outsideMatch = combined.match(/\(outside[^)]*?(\d{2,4}\s*(?:BX|YY|AH|HB)\s*\d+(?:-[A-Z0-9]+)?)[^)]*\)/i);
-  var outsideSpecId = outsideMatch ? outsideMatch[1].replace(/\s+/g, "").toUpperCase() : "";
+  var outsideMatch = combined.match(/\(outside[^)]*?(\d{2}(?:BX|YY|AH|HB)\d+(?:-\d+)?)[^)]*\)/i);
+  var outsideSpecId = outsideMatch ? outsideMatch[1].toUpperCase() : "";
   var cleanForSpec = combined.replace(/\(outside[^)]*\)/gi, " ");
-  var bxMatch = cleanForSpec.match(/(?:^|[^A-Z0-9])(\d{2,4}\s*BX\s*\d+(?:-[A-Z0-9]+)?)(?=$|[^A-Z0-9])/i);
-  var fallbackSpecMatch = !bxMatch ? cleanForSpec.match(/(?:^|[^A-Z0-9])(\d{2,4}\s*(?:YY|AH|HB)\s*\d+(?:-[A-Z0-9]+)?)(?=$|[^A-Z0-9])/i) : null;
-  var specMatch = bxMatch || fallbackSpecMatch;
-  var specId = specMatch ? specMatch[1].replace(/\s+/g, "").toUpperCase() : "";
+  var specMatch = cleanForSpec.match(/\b(\d{2}(?:BX|YY|AH|HB)\d+(?:-\d+)?)\b/i);
+  var specId = specMatch ? specMatch[1].toUpperCase() : "";
 
   var probe = "";
   if (/1P\s*\/?\s*19Q|1PQ|19PQ/i.test(upperCombined)) {
@@ -2821,135 +2785,6 @@ function setupKeyboardShortcuts() {
 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-
-function restoreSessionFromAuditJson(data) {
-  if (!data || typeof data !== "object" || !data.caseInfo) {
-    alert("Invalid FISH audit JSON structure.");
-    return;
-  }
-  if (getTotalNucleiCount() > 0) {
-    var ok = confirm("Loading a JSON audit bundle will replace the current unsaved session. Continue?");
-    if (!ok) return;
-  }
-
-  var ci = data.caseInfo;
-  state.caseInfo = {
-    mbId: ci.mbId || "UNSPECIFIED_MB",
-    specId: ci.specId || "UNSPECIFIED_SPEC",
-    outsideSpecId: ci.outsideSpecId || "",
-    probe: ci.probe || "1p19q",
-    probeKit: ci.probeKit || "standard",
-    assayType: ci.assayType || "break-apart",
-    targetNuclei: parseInt(ci.targetNuclei, 10) || 50,
-    cutoff: parseFloat(ci.cutoff) || 15
-  };
-
-  var rawRois = Array.isArray(data.rois) ? data.rois : [];
-  if (!rawRois.length) {
-    alert("JSON audit bundle contains no ROI records.");
-    return;
-  }
-
-  Promise.all(rawRois.map(function(r, idx) {
-    return new Promise(function(resolve) {
-      var nucleiList = (Array.isArray(r.nuclei) ? r.nuclei : []).map(function(n, nIdx) {
-        return {
-          globalId: n.globalId || (nIdx + 1),
-          localId: n.localId || (nIdx + 1),
-          p19Set: n.p19Set || r.p19Set || "p1",
-          cx: n.x !== undefined ? n.x : (n.cx || 0),
-          cy: n.y !== undefined ? n.y : (n.cy || 0),
-          rx: n.rx || 18,
-          ry: n.ry || 18,
-          classification: n.classification || "normal",
-          g: n.g || 0,
-          r: n.r || 0,
-          f: n.f || 0,
-          areaPx: n.areaPx || 0,
-          meanDapiBlue: n.meanDapiBlue || 0,
-          spots: [],
-          blockAmp: Boolean(n.blockAmp),
-          maxClusterRatio: n.maxClusterRatio || 0,
-          maxSplitDiameters: n.maxSplitDiameters || 0,
-          minPairDiameters: n.minPairDiameters || null
-        };
-      });
-
-      if (r.annotatedImageDataUrl) {
-        var img = new Image();
-        img.onload = function() {
-          resolve({
-            id: "restored_roi_" + idx,
-            file: null,
-            name: r.fileName || ("ROI_" + (r.roiLetter || (idx + 1)) + ".jpg"),
-            folderPath: "(Restored from JSON)",
-            mbId: state.caseInfo.mbId,
-            specId: state.caseInfo.specId,
-            outsideSpecId: state.caseInfo.outsideSpecId,
-            probe: state.caseInfo.probe,
-            passLabel: r.passLabel || "Pass 1 (Main)",
-            passOrder: (r.passLabel && /3rd/i.test(r.passLabel)) ? 3 : ((r.passLabel && /re-?count|repeat/i.test(r.passLabel)) ? 2 : 1),
-            p19Set: r.p19Set || "p1",
-            roiLetter: r.roiLetter || String(idx + 1),
-            included: true,
-            imgObj: img,
-            width: img.naturalWidth || r.width || 800,
-            height: img.naturalHeight || r.height || 600,
-            nuclei: nucleiList
-          });
-        };
-        img.onerror = function() {
-          resolve(makeBlankFallbackRoi(r, idx, nucleiList));
-        };
-        img.src = r.annotatedImageDataUrl;
-      } else {
-        resolve(makeBlankFallbackRoi(r, idx, nucleiList));
-      }
-    });
-  })).then(function(restoredRois) {
-    state.rois = restoredRois;
-    state.activeRoiIndex = -1;
-    state.ruler = { refDiameterPx: null, tempPoints: [], lastMeasurement: null };
-    document.getElementById("rulerCalLabel").textContent = "Auto (from detected dots)";
-    if (data.auditNote && document.getElementById("finishAuditNote")) {
-      document.getElementById("finishAuditNote").value = data.auditNote;
-    }
-    finalizeCaseSession(true);
-  });
-}
-
-function makeBlankFallbackRoi(r, idx, nucleiList) {
-  var w = r.width || 800;
-  var h = r.height || 600;
-  var c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  var g = c.getContext("2d");
-  g.fillStyle = "#0f172a";
-  g.fillRect(0, 0, w, h);
-  var img = new Image();
-  img.src = c.toDataURL("image/png");
-  return {
-    id: "restored_roi_" + idx,
-    file: null,
-    name: r.fileName || ("ROI_" + (r.roiLetter || (idx + 1)) + ".jpg"),
-    folderPath: "(Restored from JSON - no image)",
-    mbId: state.caseInfo.mbId,
-    specId: state.caseInfo.specId,
-    outsideSpecId: state.caseInfo.outsideSpecId,
-    probe: state.caseInfo.probe,
-    passLabel: r.passLabel || "Pass 1 (Main)",
-    passOrder: 1,
-    p19Set: r.p19Set || "p1",
-    roiLetter: r.roiLetter || String(idx + 1),
-    included: true,
-    imgObj: img,
-    width: w,
-    height: h,
-    nuclei: nucleiList
-  };
-}
 
 init();
 </script>
